@@ -7,3 +7,7 @@ __pycache__/
 
 # material de referência com dados sensíveis da empresa (não publicar)
 imagens/
+
+# capturas do plano B da demo: mostram a URL do workspace e o usuário logado
+apresentacao/plano_b/*
+!apresentacao/plano_b/LEIA-ME.md

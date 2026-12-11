@@ -22,7 +22,7 @@ A mesma configuração já havia dado 13 de 15 na R5 (erros: Q7 e Q13). Em 4 exe
 
 ## Evolução do benchmark (de 15; Q14 e Q15 só foram avaliadas a partir da R5)
 
-R0 baseline 6 · R1 metadados 6 · R2 metric views 7 · R3 sinônimos e expressions 7 · R4 instruções e exemplos 10 (de 13) · R5 esclarecimento, recusa e períodos 13 · R5b exemplo extra 11 (piorou) · F1 a F3 13, 13 e 15.
+R0 baseline 6 · R1 metadados 6 · R2 metric views 7 · R3 sinônimos e expressions 7 · R4 instruções e exemplos 10 (de 13) · R5 esclarecimento, recusa e períodos 13 · R5b exemplo extra 9 (de 13; piorou) · F1 a F3 13, 13 e 15.
 
 ## Por que a Q7 falha
 

@@ -12,6 +12,7 @@ Responder sempre em português.
 | `docs/planejamento.md` | Planejamento aprovado pelo usuário |
 | `docs/pesquisa/01_padroes_notebooks.md` | Repositórios de referência, padrões e exemplos de código |
 | `docs/pesquisa/02_como_implementar_genie.md` | Como montar o Genie, benchmarks, limites da Free Edition |
+| `docs/ponto_de_parada.md` | Ponto exato onde paramos (gravado por `/pausar`, lido por `/retomar`) |
 | imagem de referência (não publicada) | Papéis que o usuário quer como agentes |
 | imagem de referência (não publicada) | Modelo visual do diagrama (trocar a empresa da referência por Electrolux) |
 
@@ -29,11 +30,14 @@ Responder sempre em português.
 - [x] Fase 5: gold (pipeline), `gold_ai` (`python tools/sql.py src/05_governanca/gold_ai.sql`) e tags (`tags.sql`). Validações `gold.sql`, `comentarios.sql` e `silver.sql` passam
 - [x] Fase 6: gabarito em `benchmark/gabarito/` (`python tools/gabarito.py`), conferido pelo `avaliador-benchmark` a partir da silver: 13 de 13 iguais. Pergunta 11 reescrita com aprovação do usuário
 - [x] Fase 7: baseline e Genie. R0 a R5 e 3 execuções finais exportadas em `benchmark/rodadas/` (F1 13, F2 13, F3 15 de 15). **Go-live: NO-GO** (Q7, crítica, errou em 2 de 3). Decisão e plano para passar em `benchmark/decisao_go_live.md`
-- [ ] Fases 8 e 9 (Tasks 12 e 13)
+- [x] Fase 8: plano de adoção e guia em `docs/adocao/` (Task 12)
+- [ ] Fase 9 (Task 13): diagrama, slides (`apresentacao/slides.html`) e roteiro prontos; capturas do plano B feitas (fora do Git); falta só o ensaio cronometrado
 
 As "Interpretações assumidas" do plano foram confirmadas pelo usuário. Atualize esta lista ao concluir cada etapa.
 
 ## Ambiente
+
+- Rotina de sessão: `/pausar` grava o ponto de parada em `docs/ponto_de_parada.md` (não commita sozinho); `/retomar` lê esse ponto, confere git e login do Databricks e espera a decisão do usuário. Comandos em `.claude/commands/`
 
 - Databricks Free Edition, perfil do CLI: `<perfil-do-cli>` (CLI v1.29.0). Se o login expirar:
   `databricks auth login --host https://<workspace>.cloud.databricks.com --profile <perfil-do-cli>`

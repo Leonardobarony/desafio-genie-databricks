@@ -210,8 +210,8 @@ Convenção das validações remotas: cada consulta em `tests/validacao/*.sql` *
 
 **Files:** Create: `docs/adocao/plano.md`, `docs/adocao/guia_usuario.md`
 
-- [ ] **Step 1:** Plano com todas as linhas da tabela do PRD §9 e o fluxo de regressão do §8.
-- [ ] **Step 2:** Guia de 1 página: como perguntar, 5 exemplos (fora do benchmark), limites. Commit.
+- [x] **Step 1:** Plano com todas as linhas da tabela do PRD §9 e o fluxo de regressão do §8.
+- [x] **Step 2:** Guia de 1 página: como perguntar, 5 exemplos (fora do benchmark), limites. Commit.
 
 ## Fase 9 — Apresentação
 
@@ -219,7 +219,7 @@ Convenção das validações remotas: cada consulta em `tests/validacao/*.sql` *
 
 **Files:** Create: `apresentacao/slides.*`, `apresentacao/roteiro.md`, `apresentacao/arquitetura.*`, `apresentacao/plano_b/`
 
-- [ ] **Step 1:** Diagrama no padrão de imagem de referência (não publicada), com Electrolux e Databricks.
-- [ ] **Step 2:** Slides e roteiro seguindo os 7 blocos e os minutos do PRD §13.
-- [ ] **Step 3:** Capturas de cada passo da demo em `plano_b/`.
+- [x] **Step 1:** Diagrama no padrão de imagem de referência (não publicada), com Electrolux e Databricks.
+- [x] **Step 2:** Slides e roteiro seguindo os 7 blocos e os minutos do PRD §13.
+- [x] **Step 3:** Capturas de cada passo da demo em `plano_b/`.
 - [ ] **Step 4:** Ensaio cronometrado (30 a 40 min), sem gastar a cota na véspera. Commit.

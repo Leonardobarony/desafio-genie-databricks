@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a6"/></marker>
+    <style>
+      .t{fill:#0f1b33}.s{fill:#5b6578;font-size:15px}.h{font-weight:700;font-size:20px}.k{font-size:13px;font-weight:700;letter-spacing:2px;fill:#5b6578}
+      .card{fill:#fff;stroke:#dfe4ee;stroke-width:1.5}.dest{fill:#eaf2ff;stroke:#1f6feb;stroke-width:2}
+      .zona{fill:#f6f8fc;stroke:#dfe4ee;stroke-width:1.5}.plat{fill:none;stroke:#1f6feb;stroke-width:3}
+      .gov{fill:#fff;stroke:#2e9e6b;stroke-width:2}.cicd{fill:#fff;stroke:#1f6feb;stroke-width:2}
+      .seta{stroke:#8a94a6;stroke-width:2.5;fill:none;marker-end:url(#seta)}
+    </style>
+  </defs>
+  <rect width="1600" height="900" rx="24" fill="#fbfcfe"/>
+  <!-- cabeçalho -->
+  <text x="60" y="62" class="t" font-size="38" font-weight="700">Arquitetura de dados e IA da Electrolux <tspan fill="#1f6feb">em Databricks</tspan></text>
+  <text x="60" y="96" class="s" font-size="18">Cenário fictício, dados 100% sintéticos: da landing ao Genie, com camadas medalhão, métricas governadas e benchmark.</text>
+  <rect x="1290" y="40" width="250" height="52" rx="26" class="card"/><text x="1415" y="73" text-anchor="middle" class="t" font-size="18" font-weight="700">Databricks Free Edition</text>
+
+  <!-- ORIGENS -->
+  <rect x="40" y="130" width="250" height="640" rx="18" class="zona"/>
+  <text x="60" y="160" class="k">ORIGENS (SINTÉTICAS)</text>
+  <g>
+    <rect x="60" y="180" width="210" height="82" rx="14" class="card"/><text x="76" y="212" class="t h">Vendas</text><text x="76" y="238" class="s">pedidos e itens · CSV</text>
+    <rect x="60" y="276" width="210" height="82" rx="14" class="card"/><text x="76" y="308" class="t h">Clientes</text><text x="76" y="334" class="s">cadastro · JSON</text>
+    <rect x="60" y="372" width="210" height="82" rx="14" class="card"/><text x="76" y="404" class="t h">Produtos e canais</text><text x="76" y="430" class="s">catálogo · CSV</text>
+    <rect x="60" y="468" width="210" height="82" rx="14" class="card"/><text x="76" y="500" class="t h">Metas comerciais</text><text x="76" y="526" class="s">por região e linha</text>
+    <rect x="60" y="564" width="210" height="82" rx="14" class="card"/><text x="76" y="596" class="t h">Chamados</text><text x="76" y="622" class="s">assistência e garantia</text>
+    <text x="165" y="690" text-anchor="middle" class="s">2 lotes: 23 meses +</text><text x="165" y="712" text-anchor="middle" class="s">novembro/2026 (incremental)</text>
+  </g>
+  <path d="M290 450 H325" class="seta"/>
+
+  <!-- PLATAFORMA -->
+  <rect x="325" y="130" width="880" height="640" rx="18" class="plat"/>
+  <text x="345" y="122" class="k" fill="#1f6feb" style="fill:#1f6feb">PLATAFORMA DE DADOS · UNITY CATALOG · CATÁLOGO electrolux</text>
+
+  <!-- ingestão -->
+  <rect x="345" y="150" width="190" height="440" rx="14" class="zona"/>
+  <text x="360" y="176" class="k">INGESTÃO</text>
+  <rect x="357" y="192" width="166" height="120" rx="12" class="dest"/><text x="440" y="226" text-anchor="middle" class="t h">Auto Loader</text><text x="440" y="252" text-anchor="middle" class="s">lê só arquivos novos</text><text x="440" y="274" text-anchor="middle" class="s">tudo como texto</text>
+  <rect x="357" y="326" width="166" height="120" rx="12" class="card"/><text x="440" y="360" text-anchor="middle" class="t h">Volume landing</text><text x="440" y="386" text-anchor="middle" class="s">arquivos como chegam</text>
+  <rect x="357" y="460" width="166" height="116" rx="12" class="card"/><text x="440" y="494" text-anchor="middle" class="t h">Quarentena</text><text x="440" y="520" text-anchor="middle" class="s">registro inválido guarda</text><text x="440" y="542" text-anchor="middle" class="s">o motivo e o arquivo</text>
+
+  <!-- armazenamento -->
+  <rect x="555" y="150" width="640" height="440" rx="14" class="zona"/>
+  <text x="572" y="176" class="k">ARMAZENAMENTO · DELTA LAKE · LAKEFLOW DECLARATIVE PIPELINE</text>
+  <g font-weight="700" font-size="22">
+    <text x="590" y="222" fill="#8a5a2b">bronze</text><text x="760" y="222" fill="#7a8494">silver</text><text x="925" y="222" fill="#c79a12">gold</text><text x="1075" y="222" fill="#1f6feb">gold_ai</text>
+  </g>
+  <g>
+    <ellipse cx="625" cy="290" rx="44" ry="14" fill="#a8703d"/><rect x="581" y="290" width="88" height="62" fill="#a8703d"/><ellipse cx="625" cy="352" rx="44" ry="14" fill="#8f5c2f"/>
+    <ellipse cx="795" cy="290" rx="44" ry="14" fill="#a6aebb"/><rect x="751" y="290" width="88" height="62" fill="#a6aebb"/><ellipse cx="795" cy="352" rx="44" ry="14" fill="#8e97a6"/>
+    <ellipse cx="960" cy="290" rx="44" ry="14" fill="#e0b53a"/><rect x="916" y="290" width="88" height="62" fill="#e0b53a"/><ellipse cx="960" cy="352" rx="44" ry="14" fill="#c79a12"/>
+    <ellipse cx="1120" cy="290" rx="44" ry="14" fill="#5b9cf5"/><rect x="1076" y="290" width="88" height="62" fill="#5b9cf5"/><ellipse cx="1120" cy="352" rx="44" ry="14" fill="#3f84e8"/>
+  </g>
+  <path d="M672 322 H746" class="seta"/><path d="M842 322 H911" class="seta"/><path d="M1007 322 H1071" class="seta"/>
+  <g class="s" text-anchor="middle">
+    <text x="625" y="392">cópia fiel</text><text x="625" y="412">7 entidades</text>
+    <text x="795" y="392">limpeza e dedup</text><text x="795" y="412">quarentena · SCD2</text>
+    <text x="960" y="392">5 dimensões</text><text x="960" y="412">3 fatos · PK e FK</text>
+    <text x="1120" y="392">4 views e</text><text x="1120" y="412">2 metric views</text>
+  </g>
+  <rect x="575" y="440" width="600" height="130" rx="12" class="dest"/>
+  <text x="595" y="470" class="t h" font-size="19">Metric views sobre a gold</text>
+  <text x="595" y="496" class="s">mv_comercial e mv_pos_venda: receita líquida, pedidos, ticket, meta,</text>
+  <text x="595" y="518" class="s">atingimento e taxa de garantia com uma definição só, lida pelo Genie.</text>
+  <text x="595" y="546" class="s">Nome de exibição, formato BRL e sinônimos em cada medida.</text>
+
+  <!-- gov e cicd -->
+  <rect x="345" y="610" width="440" height="140" rx="14" class="gov"/>
+  <text x="362" y="636" class="k" style="fill:#2e9e6b">GOVERNANÇA E QUALIDADE</text>
+  <g class="t" font-size="16" font-weight="700"><text x="362" y="672">Comentários</text><text x="362" y="720">Tags</text><text x="500" y="672">PK e FK</text><text x="500" y="720">Expectations</text><text x="640" y="672">Quarentena</text><text x="640" y="720">Testes SQL</text></g>
+  <g class="s" font-size="13"><text x="362" y="690">tabelas e colunas</text><text x="362" y="738">domínio e camada</text><text x="500" y="690">modelo declarado</text><text x="640" y="690">com o motivo</text><text x="500" y="738">regras nomeadas</text><text x="640" y="738">aceites por camada</text></g>
+  <rect x="805" y="610" width="390" height="140" rx="14" class="cicd"/>
+  <text x="822" y="636" class="k" style="fill:#1f6feb">CI/CD E REPRODUTIBILIDADE</text>
+  <g class="t" font-size="16" font-weight="700"><text x="822" y="672">Git</text><text x="822" y="720">pytest</text><text x="990" y="672">Declarative Bundle</text><text x="990" y="720">Regressão</text></g>
+  <g class="s" font-size="13"><text x="822" y="690">código versionado</text><text x="822" y="738">sem workspace</text><text x="990" y="690">deploy do pipeline</text><text x="990" y="738">15 perguntas por mudança</text></g>
+
+  <!-- CAMADA DE IA -->
+  <path d="M1205 450 H1245" class="seta"/>
+  <rect x="1245" y="130" width="350" height="640" rx="18" class="zona"/>
+  <text x="1265" y="160" class="k">CAMADA DE IA E ENTREGA</text>
+  <rect x="1265" y="180" width="310" height="150" rx="14" class="dest"/><text x="1280" y="215" class="t h">Genie Agent</text>
+  <text x="1280" y="242" class="s">perguntas em português sobre a gold_ai</text><text x="1280" y="264" class="s">instruções, SQL de exemplo, expressions</text><text x="1280" y="294" class="s" style="fill:#1f6feb;font-weight:700">benchmark de 15 perguntas</text>
+  <rect x="1265" y="350" width="310" height="130" rx="14" class="card"/><text x="1280" y="385" class="t h">SQL Warehouse</text><text x="1280" y="412" class="s">Serverless 2X-Small</text><text x="1280" y="434" class="s">ponto único de entrega do dado</text><text x="1280" y="456" class="s">governado</text>
+  <rect x="1265" y="500" width="310" height="110" rx="14" class="card"/><text x="1280" y="535" class="t h">Usuários do piloto</text><text x="1280" y="562" class="s">comercial · canal · pós-venda</text><text x="1280" y="584" class="s">5 pessoas, 4 semanas</text>
+  <rect x="1265" y="630" width="310" height="120" rx="14" class="card"/><text x="1280" y="665" class="t h">Avaliação contínua</text><text x="1280" y="692" class="s">👍 / 👎 → triagem semanal</text><text x="1280" y="714" class="s">→ pergunta nova no benchmark</text>
+
+  <text x="40" y="815" class="s" font-size="14">Cenário fictício: nenhum dado é real e o projeto não tem vínculo com a empresa citada. A Free Edition permite 1 pipeline ativo por tipo, por isso bronze, silver e gold rodam em um só pipeline.</text>
+  <text x="40" y="838" class="s" font-size="14">Agentes e skills do Claude Code ajudam a construir o projeto; não rodam dentro do Databricks.</text>
+</svg>

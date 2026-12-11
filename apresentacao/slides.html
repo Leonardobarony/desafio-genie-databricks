@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Assistente Comercial Electrolux (fictício): do dado ao Genie, com benchmark</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--ink:#0f1b33;--mut:#5b6578;--azul:#1f6feb;--verde:#2e9e6b;--verm:#d64545;--amar:#c79a12;--bg:#fbfcfe;--linha:#dfe4ee;--cartao:#f6f8fc}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0b1220;font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);overflow:hidden}
+  #palco{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;background:var(--bg)}
+  .slide{position:absolute;inset:0;padding:48px 64px 56px;display:none;flex-direction:column}
+  .slide.ativo{display:flex}
+  .bloco{font-size:14px;letter-spacing:2px;font-weight:700;color:var(--azul);text-transform:uppercase;margin-bottom:8px}
+  h1{font-size:44px;margin:0 0 8px;line-height:1.1}
+  h2{font-size:34px;margin:0 0 20px;line-height:1.15}
+  p,li{font-size:23px;line-height:1.4;margin:0 0 10px}
+  ul{margin:0;padding-left:26px}
+  .mut{color:var(--mut)} .pequeno{font-size:17px;color:var(--mut)}
+  .rodape{position:absolute;left:64px;right:64px;bottom:16px;display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+  .cols{display:flex;gap:28px;flex:1;min-height:0}.cols>*{flex:1}
+  .cartao{background:var(--cartao);border:1.5px solid var(--linha);border-radius:16px;padding:18px 22px}
+  .cartao h3{margin:0 0 8px;font-size:22px}
+  .destaque{background:#eaf2ff;border-color:var(--azul)}
+  .aviso{background:#fff7e0;border:1.5px solid #e8c766;border-radius:12px;padding:12px 18px;font-size:18px}
+  table{border-collapse:collapse;width:100%;font-size:19px}
+  th,td{border-bottom:1.5px solid var(--linha);padding:8px 10px;text-align:left;vertical-align:top}
+  th{font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut)}
+  .num{font-size:64px;font-weight:800;line-height:1}
+  .azul{color:var(--azul)}.verde{color:var(--verde)}.verm{color:var(--verm)}
+  img.diag{display:block;margin:0 auto;max-height:585px;width:auto;max-width:100%;border-radius:12px;border:1.5px solid var(--linha)}
+  .passos{counter-reset:p;list-style:none;padding:0}
+  .passos li{counter-increment:p;display:flex;gap:16px;align-items:flex-start;margin-bottom:12px}
+  .passos li:before{content:counter(p);flex:none;width:36px;height:36px;border-radius:50%;background:var(--azul);color:#fff;font-weight:700;display:grid;place-items:center;font-size:18px;margin-top:2px}
+  .barras{display:flex;align-items:flex-end;gap:14px;height:300px;border-bottom:2px solid var(--ink);padding:0 6px}
+  .barra{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+  .barra div{width:100%;border-radius:8px 8px 0 0;background:var(--azul);color:#fff;font-weight:700;font-size:20px;text-align:center;padding-top:6px}
+  .barra.pior div{background:var(--verm)} .barra.ok div{background:var(--verde)} .barra.cinza div{background:#8a94a6}
+  .rotulos{display:flex;gap:14px;padding:6px 6px 0}.rotulos span{flex:1;text-align:center;font-size:17px;font-weight:700}
+  .rotulos small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+  .mapa td,.mapa th{padding:1px 6px;font-size:14px;text-align:center;border:none}.mapa th{text-transform:none;font-size:14px}
+  .mapa td.q{text-align:left;white-space:nowrap}
+  .c{width:44px;height:19px;border-radius:5px;display:inline-block}
+  .c.g{background:var(--verde)}.c.x{background:var(--verm)}.c.n{background:#e3e7ef}
+  .capa{justify-content:center}
+  .contador{position:fixed;right:14px;bottom:10px;color:#8a94a6;font:13px "Segoe UI",sans-serif;z-index:9}
+</style>
+</head>
+<body>
+<div id="palco">
+
+<!-- 1 -->
+<section class="slide capa">
+  <div class="bloco">Desafio final · Databricks + Genie</div>
+  <h1>Como provar que um agente de dados<br>está pronto para produção?</h1>
+  <p class="mut" style="font-size:28px;margin-top:14px">Do dado bruto ao Genie, com benchmark e plano de adoção</p>
+  <div class="aviso" style="margin-top:36px;max-width:900px"><b>Cenário fictício.</b> A "Electrolux" aqui é um caso de estudo: todos os dados são <b>100% sintéticos</b>, gerados por script, e o projeto não tem vínculo com a empresa real.</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="bloco">1 · Cenário e problema (4 min)</div>
+  <h2>Gestores esperam o time de dados para ver o básico</h2>
+  <div class="cols">
+    <div class="cartao"><h3>O problema</h3>
+      <ul><li>Perguntas sobre vendas, metas e garantia viram fila de pedidos ao time de dados.</li>
+      <li>A mesma métrica, calculada por pessoas diferentes, dá números diferentes.</li>
+      <li>Um agente que "responde sozinho" pode errar com muita confiança.</li></ul></div>
+    <div class="cartao destaque"><h3>A pergunta central</h3>
+      <p style="font-size:30px;font-weight:700;margin:10px 0">Como provar que o agente está pronto para produção?</p>
+      <p class="mut">Resposta deste projeto: com um <b>benchmark</b> de 15 perguntas, gabarito escrito antes, critério de go-live fixado de antemão e resultado reportado mesmo quando não passa.</p></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="bloco">1 · Cenário e problema</div>
+  <h2>Três personas, três decisões</h2>
+  <table>
+    <tr><th>Quem usa</th><th>Pergunta típica</th><th>Decisão que toma</th></tr>
+    <tr><td><b>Gerente comercial</b></td><td>Estamos batendo a meta por região e linha?</td><td>Onde reforçar campanha, verba e equipe</td></tr>
+    <tr><td><b>Gestor de canal</b></td><td>Qual canal cresce e qual está com ticket médio caindo?</td><td>Política comercial, mix e prioridade por parceiro</td></tr>
+    <tr><td><b>Gestor de pós-venda</b></td><td>Qual linha ou produto aciona mais garantia?</td><td>Qualidade, estoque de peças e rede técnica</td></tr>
+  </table>
+  <div class="cols" style="margin-top:22px;flex:none">
+    <div class="cartao"><h3 class="verde">O agente responde</h3><p style="font-size:19px">vendas, receita, ticket médio, unidades, metas, canais, regiões, produtos, chamados e garantia</p></div>
+    <div class="cartao"><h3 class="verm">O agente recusa e explica</h3><p style="font-size:19px">margem, custo, lucro, previsões, dados pessoais e qualquer outro tema</p></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="bloco">2 · Arquitetura (4 min)</div>
+  <img class="diag" src="arquitetura.svg" alt="Diagrama de arquitetura" style="margin-top:6px">
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="bloco">3 · Camadas, decisões e boas práticas (7 min)</div>
+  <h2>Cada camada tem um papel e um contrato</h2>
+  <table>
+    <tr><th>Camada</th><th>O que faz</th><th>Por quê</th></tr>
+    <tr><td><b>landing</b></td><td>Volume com os arquivos como chegam, em 2 lotes</td><td>Provar ingestão incremental</td></tr>
+    <tr><td><b>bronze</b></td><td>Auto Loader, tudo como texto, 7 entidades</td><td>Cópia fiel: nada se perde antes da validação</td></tr>
+    <tr><td><b>silver</b></td><td>Padroniza, valida, deduplica; quarentena com motivo; SCD2 de clientes</td><td>Erro de um registro não derruba o resto</td></tr>
+    <tr><td><b>gold</b></td><td>5 dimensões e 3 fatos, PK e FK declaradas</td><td>Modelo dimensional que o Genie consegue juntar</td></tr>
+    <tr><td><b>gold_ai</b></td><td>4 views e 2 metric views com sinônimos</td><td>Uma definição por métrica, lida por todos</td></tr>
+  </table>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="bloco">3 · Camadas, decisões e boas práticas</div>
+  <h2>Decisões que mudaram a resposta do agente</h2>
+  <table style="font-size:18px">
+    <tr><th>Decisão</th><th>Porquê</th><th>Descartado</th></tr>
+    <tr><td>Um só pipeline (Lakeflow) com bundle</td><td>Expectations, SCD2 e incremental nativos; Free Edition permite 1 pipeline ativo</td><td>Notebooks + Job</td></tr>
+    <tr><td>Silver como materialized views: padronizar, validar, só então deduplicar</td><td>Recalcula igual sempre (idempotente) e a conta fecha: bronze = válidas + quarentena + duplicatas</td><td>Deduplicar em streaming</td></tr>
+    <tr><td>Canceladas fora de toda métrica; <code>gold_ai.vendas</code> só com concluídas</td><td>Toda soma do Genie já sai certa, sem depender de filtro</td><td>Expor o status e confiar no filtro</td></tr>
+    <tr><td>Região é a do cliente na data da venda</td><td>O histórico não muda quando o cliente se muda</td><td>Região atual</td></tr>
+    <tr><td>Metric views unem fatos de grãos diferentes</td><td>Atingimento e taxa de garantia sem join que duplique valor</td><td>Join entre fatos</td></tr>
+    <tr><td>Pergunta 11 reescrita (com aprovação)</td><td>Tinha 3 respostas defensáveis; ambiguidade é erro da pergunta, não do agente</td><td>Ensinar a regra ao Genie</td></tr>
+  </table>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="bloco">3 · Camadas, decisões e boas práticas</div>
+  <h2>Boas práticas, cada uma com prova</h2>
+  <div class="cols">
+    <div class="cartao"><h3>Qualidade</h3><ul style="font-size:20px"><li>Expectations nomeadas e <b>quarentena com o motivo</b></li><li>Datas em 3 formatos, chaves nulas e órfãs, domínio inválido: tratados</li><li>Aceites SQL por camada em <code>tests/validacao/</code></li></ul></div>
+    <div class="cartao"><h3>Governança</h3><ul style="font-size:20px"><li>Comentários em tabelas e colunas, PK e FK, tags</li><li>Metric views com nome de exibição, formato BRL e sinônimos</li><li>Baseline separado, <b>sem</b> metadados, para medir o efeito deles</li></ul></div>
+    <div class="cartao"><h3>Engenharia</h3><ul style="font-size:20px"><li>Código no Git, deploy por bundle</li><li>Gabarito escrito <b>antes</b> do Genie e conferido por um segundo caminho: 13 de 13 iguais</li><li>Teste que impede copiar o benchmark nas instruções</li></ul></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="bloco">4 · Demo ao vivo (6 min)</div>
+  <h2>O que vamos mostrar</h2>
+  <div class="cols">
+    <div><div class="cartao destaque"><h3>Parte 1 · Pipeline roda de novo sem duplicar</h3>
+      <ol class="passos" style="font-size:20px;margin:0">
+        <li><span>Fotografia das contagens e somas (<code>contagens.sql</code>)</span></li>
+        <li><span>Rodar o pipeline outra vez (<code>bundle run</code>)</span></li>
+        <li><span>Repetir a fotografia: <b>tudo igual</b></span></li>
+      </ol></div></div>
+    <div><div class="cartao destaque"><h3>Parte 2 · Perguntas no Genie</h3>
+      <ol class="passos" style="font-size:20px;margin:0">
+        <li><span>Pergunta de negócio que ele acerta (receita por região)</span></li>
+        <li><span>Pergunta ambígua: "melhor canal?" → ele pergunta o critério</span></li>
+        <li><span>Fora do escopo: margem de lucro → recusa e explica</span></li>
+        <li><span>Mostrar o SQL gerado e a metric view usada</span></li>
+      </ol></div></div>
+  </div>
+  <p class="pequeno">Plano B: capturas de cada passo em <code>apresentacao/plano_b/</code> (a cota da Free Edition pode acabar).</p>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="bloco">5 · Benchmark (8 min)</div>
+  <h2>Como medimos</h2>
+  <div class="cols">
+    <div class="cartao"><h3>15 perguntas, 7 críticas ★</h3>
+      <ul style="font-size:20px"><li>Simples, agregação, ranking, temporais, junções, variações</li><li>Q14 <b>ambígua</b> e Q15 <b>fora do escopo</b>: certo é perguntar e recusar</li><li>Críticas (Q3, Q4, Q6, Q7, Q9, Q10, Q15) orientam decisão de dinheiro</li></ul></div>
+    <div class="cartao"><h3>Regras do jogo</h3>
+      <ul style="font-size:20px"><li>Gabarito antes de configurar o Genie</li><li>Cada rodada muda <b>uma coisa</b></li><li>Exportada no mesmo dia, com a causa de cada erro</li><li>Nenhuma instrução copia pergunta ou SQL do benchmark</li></ul></div>
+    <div class="cartao destaque"><h3>Go-live definido de antemão</h3>
+      <p style="font-size:22px"><b>≥ 14 de 15</b> e <b>100% das críticas</b>, em <b>3 execuções seguidas</b> da versão final.</p>
+      <p class="pequeno">Com 15 perguntas, 90% admite um erro; as críticas não admitem nenhum; três execuções porque o modelo varia.</p></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="bloco">5 · Benchmark</div>
+  <h2>Evolução: o que cada rodada fez</h2>
+  <div class="barras">
+    <div class="barra cinza"><div style="height:46%">6</div></div>
+    <div class="barra cinza"><div style="height:46%">6</div></div>
+    <div class="barra"><div style="height:54%">7</div></div>
+    <div class="barra"><div style="height:54%">7</div></div>
+    <div class="barra"><div style="height:77%">10</div></div>
+    <div class="barra"><div style="height:87%">13</div></div>
+    <div class="barra pior"><div style="height:69%">9</div></div>
+    <div class="barra"><div style="height:87%">13</div></div>
+    <div class="barra"><div style="height:87%">13</div></div>
+    <div class="barra ok"><div style="height:100%">15</div></div>
+  </div>
+  <div class="rotulos">
+    <span>R0<small>só tabelas</small></span><span>R1<small>metadados</small></span><span>R2<small>metric views</small></span><span>R3<small>sinônimos</small></span><span>R4<small>instruções e exemplos</small></span><span>R5<small>esclarece e recusa</small></span><span>R5b<small>+1 exemplo</small></span><span>F1<small>final</small></span><span>F2<small>final</small></span><span>F3<small>final</small></span>
+  </div>
+  <p class="pequeno" style="margin-top:12px">R0 a R4 e R5b: de 13 perguntas com SQL (Q14 e Q15 só entram a partir da R5, avaliadas à mão). R5, F1, F2 e F3: de 15.</p>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="bloco">5 · Benchmark</div>
+  <h2 style="margin-bottom:10px">Onde cada pergunta acertou e errou</h2>
+  <table class="mapa" id="mapa"></table>
+  <p class="pequeno" style="margin:6px 0 0;font-size:14px"><span class="c g" style="width:16px;height:14px"></span> certo &nbsp; <span class="c x" style="width:16px;height:14px"></span> errado &nbsp; <span class="c n" style="width:16px;height:14px"></span> não avaliada &nbsp; · ★ crítica</p>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="bloco">5 · Benchmark</div>
+  <h2>O que subiu a nota e o que não subiu</h2>
+  <div class="cols">
+    <div class="cartao"><h3>Não subiu</h3>
+      <ul style="font-size:20px"><li><b>Comentários, PK/FK e tags</b> (R1): mesma nota, mas o Genie passou a filtrar as vendas canceladas</li><li><b>Sinônimos e expressions</b> (R3): ganhou a Q5, perdeu a Q7</li><li><b>Um 6º exemplo de SQL</b> (R5b): 11 de 13 caiu para 9 de 13; foi revertido</li></ul></div>
+    <div class="cartao destaque"><h3>Subiu</h3>
+      <ul style="font-size:20px"><li><b>Instruções e SQL de exemplo</b> (R4): de 7 para 10</li><li><b>Regras de esclarecimento e recusa</b> (R5): Q14 e Q15 passam a ser corretas</li><li><b>Metric views</b> (R2): Q7 e Q9 certas, mas a Q4 piorou: o efeito é misto</li></ul></div>
+  </div>
+  <p style="margin-top:10px"><b>Lição:</b> a mesma configuração deu 13, 13 e 15. <span class="azul">Uma execução só não mede um agente.</span></p>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="bloco">5 · Benchmark · decisão</div>
+  <h2><span class="verm">NO-GO</span>: a Q7 reprovou duas das três execuções</h2>
+  <div class="cols" style="align-items:flex-start">
+    <div>
+      <table style="font-size:21px"><tr><th>Execução</th><th>Geral</th><th>Críticas</th><th>Erros</th></tr>
+        <tr><td>F1</td><td>13 de 15</td><td>6 de 7</td><td>Q7, Q13</td></tr>
+        <tr><td>F2</td><td>13 de 15</td><td>6 de 7</td><td>Q7, Q8</td></tr>
+        <tr><td>F3</td><td class="verde">15 de 15</td><td class="verde">7 de 7</td><td>nenhum</td></tr></table>
+      <p class="pequeno" style="margin-top:14px">Critério: ≥ 14 de 15 e 100% das críticas, nas 3 seguidas. Não atende.</p></div>
+    <div class="cartao"><h3>Por que a Q7 falha</h3>
+      <p style="font-size:20px">Pergunta: receita de 2025 contra 2026. O Genie usa <b>um filtro de datas único</b>, e 2025 entra inteiro (com dezembro) contra janeiro a novembro de 2026.</p>
+      <p style="font-size:20px">Quando filtra cada ano até novembro, acerta (F3). A instrução não é seguida de forma consistente.</p></div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <div class="bloco">5 · Benchmark · plano para passar</div>
+  <h2>Reportar o NO-GO com o caminho até o GO</h2>
+  <ol class="passos">
+    <li><span><b>Tirar a conta das mãos do Genie:</b> criar na <code>gold_ai</code> uma medida de "mesmo período do ano anterior" (receita, receita equivalente e variação %). Muda métricas: precisa de aprovação do dono de negócio.</span></li>
+    <li><span><b>Mesma abordagem para Q8 e Q13</b>, que oscilam: medida de acumulado do ano e de atingimento por região no trimestre.</span></li>
+    <li><span><b>Rodar 3 execuções seguidas</b> e a regressão das 15; publicar só se nenhuma que passava passar a falhar.</span></li>
+  </ol>
+  <div class="aviso">Sem go-live aprovado, o piloto não começa.</div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <div class="bloco">6 · Plano de adoção (4 min)</div>
+  <h2>Piloto de 5 pessoas por 4 semanas, depois do go-live</h2>
+  <div class="cols">
+    <div class="cartao"><h3>Piloto e sucesso</h3>
+      <ul style="font-size:20px"><li>2 comercial, 2 canal, 1 pós-venda</li><li><b>≥ 80% de 👍</b> nas respostas avaliadas</li><li><b>≥ 3 usuários ativos</b> por semana</li><li>Nenhum erro crítico sem correção em <b>1 semana</b></li></ul></div>
+    <div class="cartao"><h3>Treinar e ouvir</h3>
+      <ul style="font-size:20px"><li>Guia de 1 página + sessão de 45 min</li><li>👎 → triagem toda segunda → correção → benchmark → publicação</li><li>Toda resposta ruim vira <b>pergunta nova</b> no benchmark</li></ul></div>
+    <div class="cartao"><h3>Operar</h3>
+      <ul style="font-size:20px"><li>Benchmark a cada mudança e 1× por mês</li><li>Dono de negócio: métricas · FDE: agente · engenharia de dados: pipeline</li><li>Novo domínio: discovery → gold_ai → benchmark → agente</li></ul></div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide">
+  <div class="bloco">7 · Limitações e próximos passos (2 min)</div>
+  <h2>O que este resultado não diz</h2>
+  <div class="cols">
+    <div class="cartao"><h3>Limitações</h3>
+      <ul style="font-size:20px"><li>Dados sintéticos: não dizem nada sobre a operação real</li><li>15 perguntas cobrem pouco do uso real; não é estatística</li><li>Cota da Free Edition: pode desligar a computação no dia</li><li>Q14 e Q15 avaliadas à mão contra critério escrito</li></ul></div>
+    <div class="cartao destaque"><h3>Próximos passos</h3>
+      <ol style="font-size:20px;margin:0;padding-left:26px"><li>Medida de mesmo período do ano anterior (Q7, Q8, Q13)</li><li>3 execuções + regressão e nova decisão</li><li>Piloto de 4 semanas</li><li>Ampliar o benchmark com as perguntas dos usuários</li></ol></div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide capa">
+  <div class="bloco">Resposta à pergunta central</div>
+  <h1>Pronto para produção é <span class="azul">o que o benchmark prova</span>, não o que a demo mostra.</h1>
+  <ul style="margin-top:22px">
+    <li>Gabarito antes, critério antes, três execuções, resultado reportado com NO-GO.</li>
+    <li>Cada melhoria medida isoladamente; as que não ajudaram foram revertidas.</li>
+    <li>O caminho até o GO está escrito e depende de uma decisão de negócio.</li>
+  </ul>
+  <p class="pequeno" style="margin-top:28px">Cenário fictício · dados sintéticos · repositório público anonimizado com README, testes e benchmark.</p>
+</section>
+
+<div class="rodape"><span>Assistente Comercial Electrolux (cenário fictício)</span><span id="pg"></span></div>
+</div>
+<script>
+const mapa={cab:["R0","R1","R2","R3","R4","R5","R5b","F1","F2","F3"],
+ q:[["Q1","simples",0],["Q2","simples",0],["Q3","agregação",1],["Q4","ranking",1],["Q5","agregação",0],["Q6","mês contra mês",1],["Q7","ano contra ano",1],["Q8","acumulado",0],["Q9","junção",1],["Q10","junção",1],["Q11","junção, 3 entidades",0],["Q12","variação da Q3",0],["Q13","variação da Q10",0],["Q14","ambígua",0],["Q15","fora do escopo",1]],
+ d:{R0:"GGGGxxxxxxGGx..",R1:"GGGGxxxxxxGGx..",R2:"GGGxxxGxGxGGx..",R3:"GGGxGxxxGxGGx..",R4:"GGGGGGxxGGGGx..",R5b:"GGGGGGxxGGxGx..",R5:"GGGGGGxGGGGGxGG",F1:"GGGGGGxGGGGGxGG",F2:"GGGGGGxxGGGGGGG",F3:"GGGGGGGGGGGGGGG"}};
+(function(){let h="<tr><th></th><th></th>"+mapa.cab.map(c=>"<th>"+c+"</th>").join("")+"</tr>";
+ mapa.q.forEach((q,i)=>{h+="<tr><td class='q'><b>"+q[0]+(q[2]?" ★":"")+"</b></td><td class='q mut'>"+q[1]+"</td>"+mapa.cab.map(c=>{const v=mapa.d[c][i];return "<td><span class='c "+(v=="G"?"g":v=="x"?"x":"n")+"'></span></td>"}).join("")+"</tr>"});
+ document.getElementById("mapa").innerHTML=h})();
+const s=[...document.querySelectorAll(".slide")];let i=0;
+function ir(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach((e,k)=>e.classList.toggle("ativo",k==i));document.getElementById("pg").textContent=(i+1)+" / "+s.length;history.replaceState(null,"","#"+(i+1))}
+function escala(){const k=Math.min(innerWidth/1280,innerHeight/720);const p=document.getElementById("palco");p.style.transform="translate(-50%,-50%) scale("+k+")"}
+addEventListener("resize",escala);escala();
+addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();ir(i+1)}else if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();ir(i-1)}else if(e.key=="Home")ir(0);else if(e.key=="End")ir(s.length-1);else if(e.key=="f")document.documentElement.requestFullscreen?.()});
+addEventListener("click",e=>{ir(e.clientX>innerWidth/2?i+1:i-1)});
+ir((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>

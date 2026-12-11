@@ -20,8 +20,8 @@ Linguagem do projeto: português do Brasil.
 | 5 | Gold, `gold_ai`, metric views e governança | Pronta |
 | 6 | Gabarito do benchmark, conferido por um segundo caminho | Pronta |
 | 7 | Baseline, Genie, rodadas R0 a R5 e execuções finais | Pronta. **Decisão de go-live: NO-GO** |
-| 8 | Plano de adoção | A fazer |
-| 9 | Apresentação e plano B da demo | A fazer |
+| 8 | Plano de adoção e guia do usuário (`docs/adocao/`) | Pronta |
+| 9 | Apresentação (`apresentacao/`): diagrama, slides, roteiro e plano B da demo | Pronta, falta o ensaio cronometrado |
 
 O resultado honesto do benchmark está em [`benchmark/decisao_go_live.md`](benchmark/decisao_go_live.md): o agente não atingiu o critério de go-live, e o documento traz o motivo e o plano para passar.
 
@@ -78,7 +78,8 @@ As rodadas R0 a R4 medem 13 perguntas, porque Q14 e Q15 não têm SQL de respost
 |---|---|
 | `prd.md` | Requisitos, dados, métricas, as 15 perguntas, critério de go-live, fases |
 | `CLAUDE.md` | Instruções do projeto e o estado atual |
-| `docs/` | Planejamento, pesquisa, decisões, usuários e plano de implementação |
+| `docs/` | Planejamento, pesquisa, decisões, usuários, plano de implementação e plano de adoção (`docs/adocao/`) |
+| `apresentacao/` | Diagrama de arquitetura (SVG), slides (HTML), roteiro e guia do plano B da demo |
 | `src/00_setup` a `src/05_governanca` | Setup, gerador de dados, bronze, silver, gold, comentários, `gold_ai` e tags |
 | `resources/`, `databricks.yml` | Definição do pipeline e do bundle |
 | `genie/` | Instruções, SQL de exemplo e SQL expressions do Genie |
