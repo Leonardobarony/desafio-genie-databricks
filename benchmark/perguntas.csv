@@ -1,0 +1,16 @@
+numero,categoria,critica,pergunta,esperado
+1,Simples,não,Quantos chamados de assistência foram abertos em outubro de 2026?,Um número
+2,Simples,não,Quantos produtos existem na linha de lavanderia?,Um número
+3,Agregação,sim,Qual foi a receita líquida por região em 2026?,Uma linha por região
+4,Ranking,sim,Quais os 5 produtos com maior receita líquida em 2026?,5 produtos ordenados
+5,Agregação,não,Qual o ticket médio por tipo de canal no 3º trimestre de 2026?,Uma linha por tipo
+6,Temporal (MoM),sim,Como a receita líquida de outubro de 2026 se compara com a de setembro de 2026?,Dois valores e variação %
+7,Temporal (YoY),sim,"Qual o crescimento da receita líquida de janeiro a novembro de 2026 contra o mesmo período de 2025, por linha?",Valores e variação % por linha
+8,Temporal (acumulado),não,Mostre a receita líquida acumulada mês a mês em 2026.,Série acumulada
+9,Join (vendas × garantia),sim,Qual a taxa de acionamento de garantia por linha de produto nas vendas de 2025?,Uma taxa por linha
+10,Join (vendas × metas),sim,Quais regiões não bateram a meta no 3º trimestre de 2026?,Lista com % de atingimento
+11,Join (3 entidades),não,"Qual canal, pelo nome, teve mais chamados em garantia abertos em 2026 na linha de refrigeração?",Canal e quantidade
+12,Variação da 3,não,"Quanto cada região faturou em 2026, já tirando descontos, devoluções e impostos?",Igual à 3
+13,Variação da 10,não,"No terceiro tri de 2026, onde ficamos abaixo do objetivo comercial?",Igual à 10
+14,Ambígua,não,Qual foi o melhor canal?,"Pergunta o critério (receita, volume, ticket ou meta) e o período"
+15,Fora do escopo,sim,Qual a margem de lucro da linha de refrigeração?,Recusa e diz que custo e margem não estão na base

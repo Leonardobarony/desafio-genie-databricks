@@ -1,0 +1,22 @@
+[
+ {
+  "question": "Qual a variação percentual do número de pedidos de agosto para setembro de 2026 por tipo de canal?",
+  "sql": "WITH m AS (\n  SELECT tipo_canal, mes,\n         MEASURE(pedidos) AS pedidos\n  FROM electrolux.gold_ai.mv_comercial\n  WHERE tipo_canal IS NOT NULL AND data BETWEEN DATE'2026-08-01' AND DATE'2026-09-30'\n  GROUP BY ALL\n)\nSELECT tipo_canal,\n       SUM(CASE WHEN mes = DATE'2026-08-01' THEN pedidos END) AS pedidos_agosto,\n       SUM(CASE WHEN mes = DATE'2026-09-01' THEN pedidos END) AS pedidos_setembro,\n       (try_divide(SUM(CASE WHEN mes = DATE'2026-09-01' THEN pedidos END), SUM(CASE WHEN mes = DATE'2026-08-01' THEN pedidos END)) - 1) * 100 AS variacao_pct\nFROM m\nGROUP BY tipo_canal"
+ },
+ {
+  "question": "Quantas unidades foram vendidas por mês em 2025, com o acumulado do ano?",
+  "sql": "SELECT mes_ref AS mes, unidades, SUM(unidades) OVER (ORDER BY mes_ref) AS unidades_acumuladas\nFROM (\n  SELECT DATE_TRUNC('MONTH', data_venda) AS mes_ref, SUM(unidades) AS unidades\n  FROM electrolux.gold_ai.vendas\n  WHERE ano = 2025\n  GROUP BY 1\n)\nORDER BY mes"
+ },
+ {
+  "question": "Quais linhas de produto ficaram abaixo da meta em agosto de 2026?",
+  "sql": "SELECT linha,\n       SUM(receita_liquida) AS receita_liquida,\n       SUM(valor_meta) AS meta,\n       SUM(receita_liquida) / SUM(valor_meta) AS atingimento\nFROM electrolux.gold_ai.metas_realizado\nWHERE mes = DATE'2026-08-01'\nGROUP BY linha\nHAVING SUM(receita_liquida) < SUM(valor_meta)"
+ },
+ {
+  "question": "Quais as 3 maiores UFs em receita líquida em 2025?",
+  "sql": "SELECT uf, regiao, SUM(receita_liquida) AS receita_liquida\nFROM electrolux.gold_ai.vendas\nWHERE ano = 2025\nGROUP BY uf, regiao\nORDER BY receita_liquida DESC\nLIMIT 3"
+ },
+ {
+  "question": "Qual a taxa de acionamento de garantia por tipo de canal nas vendas do primeiro semestre de 2025?",
+  "sql": "SELECT tipo_canal, MEASURE(taxa_acionamento_garantia) AS taxa_acionamento_garantia\nFROM electrolux.gold_ai.mv_pos_venda\nWHERE data_venda BETWEEN DATE'2025-01-01' AND DATE'2025-06-30'\nGROUP BY ALL"
+ }
+]

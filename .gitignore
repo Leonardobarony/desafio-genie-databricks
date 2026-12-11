@@ -1,0 +1,9 @@
+data/
+__pycache__/
+.pytest_cache/
+.databricks/
+.env
+.claude/settings.local.json
+
+# material de referência com dados sensíveis da empresa (não publicar)
+imagens/

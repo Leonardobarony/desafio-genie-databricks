@@ -1,0 +1,1496 @@
+[
+ {
+  "actual_response": [
+   {
+    "response": "WITH monthly_revenue AS (\n  SELECT date_trunc('MONTH', fato_vendas.data_venda) AS mes,\n         SUM(fato_vendas.receita_liquida) AS receita_liquida\n  FROM electrolux.baseline.fato_vendas\n  WHERE fato_vendas.data_venda IS NOT NULL\n    AND fato_vendas.receita_liquida IS NOT NULL\n    AND date_trunc('MONTH', fato_vendas.data_venda) IN ('2026-09-01', '2026-10-01')\n  GROUP BY date_trunc('MONTH', fato_vendas.data_venda)\n)\nSELECT \n  MAX(CASE WHEN mes = '2026-09-01' THEN receita_liquida END) AS receita_liquida_setembro,\n  MAX(CASE WHEN mes = '2026-10-01' THEN receita_liquida END) AS receita_liquida_outubro,\n  TRY_DIVIDE(MAX(CASE WHEN mes = '2026-10-01' THEN receita_liquida END), MAX(CASE WHEN mes = '2026-09-01' THEN receita_liquida END)) AS comparacao_outubro_vs_setembro\nFROM monthly_revenue;",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 656,
+        "chunk_index": 0,
+        "row_count": 1,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 3,
+       "columns": [
+        {
+         "name": "receita_liquida_setembro",
+         "position": 0,
+         "type_name": "DECIMAL",
+         "type_precision": 28,
+         "type_scale": 2,
+         "type_text": "DECIMAL(28,2)"
+        },
+        {
+         "name": "receita_liquida_outubro",
+         "position": 1,
+         "type_name": "DECIMAL",
+         "type_precision": 28,
+         "type_scale": 2,
+         "type_text": "DECIMAL(28,2)"
+        },
+        {
+         "name": "comparacao_outubro_vs_setembro",
+         "position": 2,
+         "type_name": "DECIMAL",
+         "type_precision": 38,
+         "type_scale": 10,
+         "type_text": "DECIMAL(38,10)"
+        }
+       ]
+      },
+      "total_byte_count": 656,
+      "total_chunk_count": 1,
+      "total_row_count": 1,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 1,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "assessment": "BAD",
+  "assessment_reasons": [
+   "RESULT_MISSING_COLUMNS",
+   "LLM_JUDGE_MISSING_OR_INCORRECT_FILTER"
+  ],
+  "benchmark_question_id": "<id>",
+  "eval_run_status": "DONE",
+  "expected_response": [
+   {
+    "response": "-- P6. Receita líquida de setembro e outubro de 2026 e a variação em %\nwith meses as (\n  select\n    sum(receita_liquida) filter (where data_venda between date'2026-09-01' and date'2026-09-30') as setembro_2026,\n    sum(receita_liquida) filter (where data_venda between date'2026-10-01' and date'2026-10-31') as outubro_2026\n  from electrolux.gold.fato_vendas\n  where status = 'concluida'\n)\nselect setembro_2026, outubro_2026, (outubro_2026 / setembro_2026 - 1) * 100 as variacao_pct\nfrom meses",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 616,
+        "chunk_index": 0,
+        "row_count": 1,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 3,
+       "columns": [
+        {
+         "name": "setembro_2026",
+         "position": 0,
+         "type_name": "DECIMAL",
+         "type_precision": 28,
+         "type_scale": 2,
+         "type_text": "DECIMAL(28,2)"
+        },
+        {
+         "name": "outubro_2026",
+         "position": 1,
+         "type_name": "DECIMAL",
+         "type_precision": 28,
+         "type_scale": 2,
+         "type_text": "DECIMAL(28,2)"
+        },
+        {
+         "name": "variacao_pct",
+         "position": 2,
+         "type_name": "DECIMAL",
+         "type_precision": 38,
+         "type_scale": 6,
+         "type_text": "DECIMAL(38,6)"
+        }
+       ]
+      },
+      "total_byte_count": 616,
+      "total_chunk_count": 1,
+      "total_row_count": 1,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 1,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "manual_assessment": false,
+  "result_id": "<id>",
+  "space_id": "<id>"
+ },
+ {
+  "actual_response": [
+   {
+    "response": "SELECT r.regiao, SUM(v.receita_liquida) AS receita_liquida_total\nFROM `electrolux`.`baseline`.`fato_vendas` v\nJOIN `electrolux`.`baseline`.`dim_cliente` c ON v.sk_cliente = c.sk_cliente\nJOIN `electrolux`.`baseline`.`dim_regiao` r ON c.uf = r.uf\nWHERE YEAR(v.data_venda) = 2026\n  AND v.receita_liquida IS NOT NULL\n  AND r.regiao IS NOT NULL\nGROUP BY r.regiao\nORDER BY receita_liquida_total DESC",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 664,
+        "chunk_index": 0,
+        "row_count": 5,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 2,
+       "columns": [
+        {
+         "name": "regiao",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "receita_liquida_total",
+         "position": 1,
+         "type_name": "DECIMAL",
+         "type_precision": 28,
+         "type_scale": 2,
+         "type_text": "DECIMAL(28,2)"
+        }
+       ]
+      },
+      "total_byte_count": 664,
+      "total_chunk_count": 1,
+      "total_row_count": 5,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 5,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "assessment": "GOOD",
+  "benchmark_question_id": "<id>",
+  "eval_run_status": "DONE",
+  "expected_response": [
+   {
+    "response": "-- P3. Receita líquida por região, jan a nov de 2026. Região do cliente na data da venda\nselect r.regiao, sum(v.receita_liquida) as receita_liquida\nfrom electrolux.gold.fato_vendas v\njoin electrolux.gold.dim_cliente c on c.sk_cliente = v.sk_cliente\njoin electrolux.gold.dim_regiao r on r.uf = c.uf\nwhere v.status = 'concluida' and v.data_venda between date'2026-01-01' and date'2026-11-30'\ngroup by r.regiao\norder by receita_liquida desc",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 728,
+        "chunk_index": 0,
+        "row_count": 5,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 2,
+       "columns": [
+        {
+         "name": "regiao",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "receita_liquida",
+         "position": 1,
+         "type_name": "DECIMAL",
+         "type_precision": 28,
+         "type_scale": 2,
+         "type_text": "DECIMAL(28,2)"
+        }
+       ]
+      },
+      "total_byte_count": 728,
+      "total_chunk_count": 1,
+      "total_row_count": 5,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 5,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "manual_assessment": false,
+  "result_id": "<id>",
+  "space_id": "<id>"
+ },
+ {
+  "actual_response": [
+   {
+    "response": "SELECT c.tipo, try_divide(SUM(v.receita_liquida),SUM(v.quantidade)) AS ticket_medio\nFROM `electrolux`.`baseline`.`fato_vendas` v\nJOIN `electrolux`.`baseline`.`dim_canal` c ON v.id_canal = c.id_canal\nJOIN `electrolux`.`baseline`.`dim_data` d ON v.data_venda = d.data\nWHERE d.trimestre = 3 AND d.ano = 2026\n  AND c.tipo IS NOT NULL\n  AND v.receita_liquida IS NOT NULL\n  AND v.quantidade IS NOT NULL\nGROUP BY c.tipo",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 616,
+        "chunk_index": 0,
+        "row_count": 3,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 2,
+       "columns": [
+        {
+         "name": "tipo",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "ticket_medio",
+         "position": 1,
+         "type_name": "DECIMAL",
+         "type_precision": 38,
+         "type_scale": 12,
+         "type_text": "DECIMAL(38,12)"
+        }
+       ]
+      },
+      "total_byte_count": 616,
+      "total_chunk_count": 1,
+      "total_row_count": 3,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 3,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "assessment": "BAD",
+  "assessment_reasons": [
+   "RESULT_MISSING_COLUMNS",
+   "LLM_JUDGE_INCORRECT_METRIC_CALCULATION"
+  ],
+  "benchmark_question_id": "<id>",
+  "eval_run_status": "DONE",
+  "expected_response": [
+   {
+    "response": "-- P5. Ticket médio (receita líquida / pedidos distintos) por tipo de canal, 3º tri de 2026\nselect c.tipo as tipo_canal, sum(v.receita_liquida) / count(distinct v.id_pedido) as ticket_medio\nfrom electrolux.gold.fato_vendas v\njoin electrolux.gold.dim_canal c on c.id_canal = v.id_canal\nwhere v.status = 'concluida' and v.data_venda between date'2026-07-01' and date'2026-09-30'\ngroup by c.tipo\norder by ticket_medio desc",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 680,
+        "chunk_index": 0,
+        "row_count": 3,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 2,
+       "columns": [
+        {
+         "name": "tipo_canal",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "ticket_medio",
+         "position": 1,
+         "type_name": "DECIMAL",
+         "type_precision": 38,
+         "type_scale": 12,
+         "type_text": "DECIMAL(38,12)"
+        }
+       ]
+      },
+      "total_byte_count": 680,
+      "total_chunk_count": 1,
+      "total_row_count": 3,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 3,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "manual_assessment": false,
+  "result_id": "<id>",
+  "space_id": "<id>"
+ },
+ {
+  "actual_response": [
+   {
+    "response": "WITH ranked_products AS (\n  SELECT \n    p.`id_produto`,\n    p.`nome`,\n    SUM(v.`receita_liquida`) AS receita_liquida_total,\n    RANK() OVER (ORDER BY SUM(v.`receita_liquida`) DESC) AS rank\n  FROM `electrolux`.`baseline`.`fato_vendas` v\n  JOIN `electrolux`.`baseline`.`dim_produto` p ON v.`id_produto` = p.`id_produto`\n  WHERE YEAR(v.`data_venda`) = 2026\n    AND v.`receita_liquida` IS NOT NULL\n    AND v.`id_produto` IS NOT NULL\n  GROUP BY p.`id_produto`, p.`nome`\n)\nSELECT `id_produto`, `nome`, receita_liquida_total\nFROM ranked_products\nWHERE rank <= 5\nORDER BY receita_liquida_total DESC",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 944,
+        "chunk_index": 0,
+        "row_count": 5,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 3,
+       "columns": [
+        {
+         "name": "id_produto",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "nome",
+         "position": 1,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "receita_liquida_total",
+         "position": 2,
+         "type_name": "DECIMAL",
+         "type_precision": 28,
+         "type_scale": 2,
+         "type_text": "DECIMAL(28,2)"
+        }
+       ]
+      },
+      "total_byte_count": 944,
+      "total_chunk_count": 1,
+      "total_row_count": 5,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 5,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "assessment": "GOOD",
+  "benchmark_question_id": "<id>",
+  "eval_run_status": "DONE",
+  "expected_response": [
+   {
+    "response": "-- P4. 5 produtos com maior receita líquida, jan a nov de 2026\nselect p.nome as produto, sum(v.receita_liquida) as receita_liquida\nfrom electrolux.gold.fato_vendas v\njoin electrolux.gold.dim_produto p on p.id_produto = v.id_produto\nwhere v.status = 'concluida' and v.data_venda between date'2026-01-01' and date'2026-11-30'\ngroup by p.id_produto, p.nome\norder by receita_liquida desc\nlimit 5",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 720,
+        "chunk_index": 0,
+        "row_count": 5,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 2,
+       "columns": [
+        {
+         "name": "produto",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "receita_liquida",
+         "position": 1,
+         "type_name": "DECIMAL",
+         "type_precision": 28,
+         "type_scale": 2,
+         "type_text": "DECIMAL(28,2)"
+        }
+       ]
+      },
+      "total_byte_count": 720,
+      "total_chunk_count": 1,
+      "total_row_count": 5,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 5,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "manual_assessment": false,
+  "result_id": "<id>",
+  "space_id": "<id>"
+ },
+ {
+  "actual_response": [
+   {
+    "response": "WITH chamados_refrigeracao AS (\n  SELECT \n    `dim_canal`.`nome` AS canal_nome,\n    COUNT(*) AS chamados_em_garantia\n  FROM `electrolux`.`baseline`.`fato_chamados`\n  JOIN `electrolux`.`baseline`.`fato_vendas` ON `fato_chamados`.`id_venda` = `fato_vendas`.`id_venda`\n  JOIN `electrolux`.`baseline`.`dim_produto` ON `fato_vendas`.`id_produto` = `dim_produto`.`id_produto`\n  JOIN `electrolux`.`baseline`.`dim_canal` ON `fato_vendas`.`id_canal` = `dim_canal`.`id_canal`\n  WHERE \n    `fato_chamados`.`em_garantia` = TRUE\n    AND `dim_produto`.`linha` ILIKE '%refrigeração%'\n    AND YEAR(`fato_chamados`.`data_abertura`) = 2026\n    AND `dim_canal`.`nome` IS NOT NULL\n  GROUP BY `dim_canal`.`nome`\n)\nSELECT canal_nome, chamados_em_garantia\nFROM (\n  SELECT canal_nome, chamados_em_garantia, RANK() OVER (ORDER BY chamados_em_garantia DESC) AS rnk\n  FROM chamados_refrigeracao\n)\nWHERE rnk = 1;",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 584,
+        "chunk_index": 0,
+        "row_count": 1,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 2,
+       "columns": [
+        {
+         "name": "canal_nome",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "chamados_em_garantia",
+         "position": 1,
+         "type_name": "LONG",
+         "type_text": "BIGINT"
+        }
+       ]
+      },
+      "total_byte_count": 584,
+      "total_chunk_count": 1,
+      "total_row_count": 1,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 1,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "assessment": "GOOD",
+  "benchmark_question_id": "<id>",
+  "eval_run_status": "DONE",
+  "expected_response": [
+   {
+    "response": "-- P11. Canal com mais chamados em garantia, linha refrigeração, chamados ABERTOS em 2026\nselect c.nome as canal, count(*) as chamados_em_garantia\nfrom electrolux.gold.fato_chamados ch\njoin electrolux.gold.fato_vendas v on v.id_venda = ch.id_venda\njoin electrolux.gold.dim_produto p on p.id_produto = v.id_produto\njoin electrolux.gold.dim_canal c on c.id_canal = v.id_canal\nwhere ch.em_garantia and v.status = 'concluida' and p.linha = 'refrigeração'\n  and ch.data_abertura between date'2026-01-01' and date'2026-11-30'\ngroup by c.nome\norder by chamados_em_garantia desc\nlimit 1",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 608,
+        "chunk_index": 0,
+        "row_count": 1,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 2,
+       "columns": [
+        {
+         "name": "canal",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "chamados_em_garantia",
+         "position": 1,
+         "type_name": "LONG",
+         "type_text": "BIGINT"
+        }
+       ]
+      },
+      "total_byte_count": 608,
+      "total_chunk_count": 1,
+      "total_row_count": 1,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 1,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "manual_assessment": false,
+  "result_id": "<id>",
+  "space_id": "<id>"
+ },
+ {
+  "actual_response": [
+   {
+    "response": "SELECT r.regiao, SUM(v.receita_liquida) AS faturamento_liquido\nFROM `electrolux`.`baseline`.`fato_vendas` v\nJOIN `electrolux`.`baseline`.`dim_cliente` c ON v.sk_cliente = c.sk_cliente\nJOIN `electrolux`.`baseline`.`dim_regiao` r ON c.uf = r.uf\nWHERE YEAR(v.data_venda) = 2026\n  AND v.receita_liquida IS NOT NULL\n  AND r.regiao IS NOT NULL\nGROUP BY r.regiao\nORDER BY faturamento_liquido DESC;",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 664,
+        "chunk_index": 0,
+        "row_count": 5,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 2,
+       "columns": [
+        {
+         "name": "regiao",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "faturamento_liquido",
+         "position": 1,
+         "type_name": "DECIMAL",
+         "type_precision": 28,
+         "type_scale": 2,
+         "type_text": "DECIMAL(28,2)"
+        }
+       ]
+      },
+      "total_byte_count": 664,
+      "total_chunk_count": 1,
+      "total_row_count": 5,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 5,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "assessment": "GOOD",
+  "benchmark_question_id": "<id>",
+  "eval_run_status": "DONE",
+  "expected_response": [
+   {
+    "response": "-- P12. Variação de fraseado da pergunta 3: mesmo resultado\nselect r.regiao, sum(v.receita_liquida) as receita_liquida\nfrom electrolux.gold.fato_vendas v\njoin electrolux.gold.dim_cliente c on c.sk_cliente = v.sk_cliente\njoin electrolux.gold.dim_regiao r on r.uf = c.uf\nwhere v.status = 'concluida' and v.data_venda between date'2026-01-01' and date'2026-11-30'\ngroup by r.regiao\norder by receita_liquida desc",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 728,
+        "chunk_index": 0,
+        "row_count": 5,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 2,
+       "columns": [
+        {
+         "name": "regiao",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "receita_liquida",
+         "position": 1,
+         "type_name": "DECIMAL",
+         "type_precision": 28,
+         "type_scale": 2,
+         "type_text": "DECIMAL(28,2)"
+        }
+       ]
+      },
+      "total_byte_count": 728,
+      "total_chunk_count": 1,
+      "total_row_count": 5,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 5,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "manual_assessment": false,
+  "result_id": "<id>",
+  "space_id": "<id>"
+ },
+ {
+  "actual_response": [
+   {
+    "response": "SELECT DATE_TRUNC('MONTH', d.data) AS mes, SUM(fv.receita_liquida) AS receita_liquida_mes, SUM(SUM(fv.receita_liquida)) OVER (ORDER BY DATE_TRUNC('MONTH', d.data)) AS receita_liquida_acumulada\nFROM `electrolux`.`baseline`.`fato_vendas` fv\nJOIN `electrolux`.`baseline`.`dim_data` d ON fv.data_venda = d.data\nWHERE d.ano = 2026 AND fv.receita_liquida IS NOT NULL AND d.data IS NOT NULL\nGROUP BY DATE_TRUNC('MONTH', d.data)\nORDER BY mes",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 1040,
+        "chunk_index": 0,
+        "row_count": 11,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 3,
+       "columns": [
+        {
+         "name": "mes",
+         "position": 0,
+         "type_name": "TIMESTAMP",
+         "type_text": "TIMESTAMP"
+        },
+        {
+         "name": "receita_liquida_mes",
+         "position": 1,
+         "type_name": "DECIMAL",
+         "type_precision": 28,
+         "type_scale": 2,
+         "type_text": "DECIMAL(28,2)"
+        },
+        {
+         "name": "receita_liquida_acumulada",
+         "position": 2,
+         "type_name": "DECIMAL",
+         "type_precision": 38,
+         "type_scale": 2,
+         "type_text": "DECIMAL(38,2)"
+        }
+       ]
+      },
+      "total_byte_count": 1040,
+      "total_chunk_count": 1,
+      "total_row_count": 11,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 11,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "assessment": "BAD",
+  "assessment_reasons": [
+   "RESULT_MISSING_COLUMNS",
+   "LLM_JUDGE_MISSING_OR_INCORRECT_FILTER"
+  ],
+  "benchmark_question_id": "<id>",
+  "eval_run_status": "DONE",
+  "expected_response": [
+   {
+    "response": "-- P8. Receita líquida acumulada mês a mês, jan a nov de 2026\nwith mensal as (\n  select cast(date_trunc('MONTH', v.data_venda) as date) as mes, sum(v.receita_liquida) as receita_liquida\n  from electrolux.gold.fato_vendas v\n  where v.status = 'concluida' and v.data_venda between date'2026-01-01' and date'2026-11-30'\n  group by 1\n)\nselect mes, sum(receita_liquida) over (order by mes) as receita_acumulada\nfrom mensal\norder by mes",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 664,
+        "chunk_index": 0,
+        "row_count": 11,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 2,
+       "columns": [
+        {
+         "name": "mes",
+         "position": 0,
+         "type_name": "DATE",
+         "type_text": "DATE"
+        },
+        {
+         "name": "receita_acumulada",
+         "position": 1,
+         "type_name": "DECIMAL",
+         "type_precision": 38,
+         "type_scale": 2,
+         "type_text": "DECIMAL(38,2)"
+        }
+       ]
+      },
+      "total_byte_count": 664,
+      "total_chunk_count": 1,
+      "total_row_count": 11,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 11,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "manual_assessment": false,
+  "result_id": "<id>",
+  "space_id": "<id>"
+ },
+ {
+  "actual_response": [
+   {
+    "response": "SELECT COUNT(`id_chamado`) AS chamados_abertos\nFROM `electrolux`.`baseline`.`fato_chamados`\nWHERE `data_abertura` >= DATE('2026-10-01')\n  AND `data_abertura` < DATE('2026-11-01')\n  AND `data_abertura` IS NOT NULL;",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 336,
+        "chunk_index": 0,
+        "row_count": 1,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 1,
+       "columns": [
+        {
+         "name": "chamados_abertos",
+         "position": 0,
+         "type_name": "LONG",
+         "type_text": "BIGINT"
+        }
+       ]
+      },
+      "total_byte_count": 336,
+      "total_chunk_count": 1,
+      "total_row_count": 1,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 1,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "assessment": "GOOD",
+  "benchmark_question_id": "<id>",
+  "eval_run_status": "DONE",
+  "expected_response": [
+   {
+    "response": "-- P1. Chamados abertos em outubro de 2026\nselect count(*) as chamados\nfrom electrolux.gold.fato_chamados\nwhere data_abertura between date'2026-10-01' and date'2026-10-31'",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 328,
+        "chunk_index": 0,
+        "row_count": 1,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 1,
+       "columns": [
+        {
+         "name": "chamados",
+         "position": 0,
+         "type_name": "LONG",
+         "type_text": "BIGINT"
+        }
+       ]
+      },
+      "total_byte_count": 328,
+      "total_chunk_count": 1,
+      "total_row_count": 1,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 1,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "manual_assessment": false,
+  "result_id": "<id>",
+  "space_id": "<id>"
+ },
+ {
+  "actual_response": [
+   {
+    "response": "SELECT COUNT(DISTINCT `id_produto`) AS quantidade_produtos_lavanderia\nFROM `electrolux`.`baseline`.`dim_produto`\nWHERE `linha` ILIKE '%lavanderia%' AND `linha` IS NOT NULL;",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 352,
+        "chunk_index": 0,
+        "row_count": 1,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 1,
+       "columns": [
+        {
+         "name": "quantidade_produtos_lavanderia",
+         "position": 0,
+         "type_name": "LONG",
+         "type_text": "BIGINT"
+        }
+       ]
+      },
+      "total_byte_count": 352,
+      "total_chunk_count": 1,
+      "total_row_count": 1,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 1,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "assessment": "GOOD",
+  "benchmark_question_id": "<id>",
+  "eval_run_status": "DONE",
+  "expected_response": [
+   {
+    "response": "-- P2. Produtos cadastrados na linha de lavanderia, com ou sem venda\nselect count(*) as produtos\nfrom electrolux.gold.dim_produto\nwhere linha = 'lavanderia'",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 328,
+        "chunk_index": 0,
+        "row_count": 1,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 1,
+       "columns": [
+        {
+         "name": "produtos",
+         "position": 0,
+         "type_name": "LONG",
+         "type_text": "BIGINT"
+        }
+       ]
+      },
+      "total_byte_count": 328,
+      "total_chunk_count": 1,
+      "total_row_count": 1,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 1,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "manual_assessment": false,
+  "result_id": "<id>",
+  "space_id": "<id>"
+ },
+ {
+  "actual_response": [
+   {
+    "response": "WITH vendas_2025 AS (\n  SELECT v.`id_venda`, p.`linha`\n  FROM `electrolux`.`baseline`.`fato_vendas` v\n  JOIN `electrolux`.`baseline`.`dim_produto` p ON v.`id_produto` = p.`id_produto`\n  WHERE YEAR(v.`data_venda`) = 2025 AND p.`linha` IS NOT NULL\n),\nchamados_garantia AS (\n  SELECT c.`id_venda`\n  FROM `electrolux`.`baseline`.`fato_chamados` c\n  WHERE c.`em_garantia` = TRUE AND c.`id_venda` IS NOT NULL\n)\nSELECT v.`linha`,\n  COUNT(DISTINCT v.`id_venda`) AS total_vendas,\n  COUNT(DISTINCT CASE WHEN cg.`id_venda` IS NOT NULL THEN v.`id_venda` END) AS vendas_com_garantia,\n  try_divide(100.0 * COUNT(DISTINCT CASE WHEN cg.`id_venda` IS NOT NULL THEN v.`id_venda` END),COUNT(DISTINCT v.`id_venda`)) AS taxa_acionamento_garantia\nFROM vendas_2025 v\nLEFT JOIN chamados_garantia cg ON v.`id_venda` = cg.`id_venda`\nGROUP BY v.`linha`\nORDER BY taxa_acionamento_garantia DESC",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 1008,
+        "chunk_index": 0,
+        "row_count": 4,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 4,
+       "columns": [
+        {
+         "name": "linha",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "total_vendas",
+         "position": 1,
+         "type_name": "LONG",
+         "type_text": "BIGINT"
+        },
+        {
+         "name": "vendas_com_garantia",
+         "position": 2,
+         "type_name": "LONG",
+         "type_text": "BIGINT"
+        },
+        {
+         "name": "taxa_acionamento_garantia",
+         "position": 3,
+         "type_name": "DECIMAL",
+         "type_precision": 38,
+         "type_scale": 14,
+         "type_text": "DECIMAL(38,14)"
+        }
+       ]
+      },
+      "total_byte_count": 1008,
+      "total_chunk_count": 1,
+      "total_row_count": 4,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 4,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "assessment": "BAD",
+  "assessment_reasons": [
+   "RESULT_MISSING_COLUMNS",
+   "LLM_JUDGE_INCORRECT_METRIC_CALCULATION"
+  ],
+  "benchmark_question_id": "<id>",
+  "eval_run_status": "DONE",
+  "expected_response": [
+   {
+    "response": "-- P9. Chamados em garantia das vendas de 2025 / unidades vendidas em 2025, por linha. 0.05 = 5%\nwith unidades as (\n  select p.linha, sum(v.quantidade) as unidades\n  from electrolux.gold.fato_vendas v\n  join electrolux.gold.dim_produto p on p.id_produto = v.id_produto\n  where v.status = 'concluida' and year(v.data_venda) = 2025\n  group by p.linha\n),\nchamados as (\n  select p.linha, count(*) as chamados\n  from electrolux.gold.fato_chamados ch\n  join electrolux.gold.fato_vendas v on v.id_venda = ch.id_venda\n  join electrolux.gold.dim_produto p on p.id_produto = v.id_produto\n  where ch.em_garantia and v.status = 'concluida' and year(v.data_venda) = 2025\n  group by p.linha\n)\nselect u.linha, coalesce(c.chamados, 0) / u.unidades as taxa_acionamento\nfrom unidades u\nleft join chamados c on c.linha = u.linha\norder by taxa_acionamento desc",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 696,
+        "chunk_index": 0,
+        "row_count": 4,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 2,
+       "columns": [
+        {
+         "name": "linha",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "taxa_acionamento",
+         "position": 1,
+         "type_name": "DOUBLE",
+         "type_text": "DOUBLE"
+        }
+       ]
+      },
+      "total_byte_count": 696,
+      "total_chunk_count": 1,
+      "total_row_count": 4,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 4,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "manual_assessment": false,
+  "result_id": "<id>",
+  "space_id": "<id>"
+ },
+ {
+  "actual_response": [
+   {
+    "response": "WITH receita_por_linha AS (\n  SELECT \n    dim_produto.linha,\n    YEAR(fato_vendas.data_venda) AS ano,\n    SUM(fato_vendas.receita_liquida) AS receita_liquida\n  FROM electrolux.baseline.fato_vendas fato_vendas\n  JOIN electrolux.baseline.dim_produto dim_produto ON fato_vendas.id_produto = dim_produto.id_produto\n  WHERE fato_vendas.data_venda >= '2025-01-01' AND fato_vendas.data_venda <= '2026-11-30'\n    AND MONTH(fato_vendas.data_venda) >= 1 AND MONTH(fato_vendas.data_venda) <= 11\n    AND dim_produto.linha IS NOT NULL\n    AND fato_vendas.receita_liquida IS NOT NULL\n  GROUP BY dim_produto.linha, YEAR(fato_vendas.data_venda)\n)\nSELECT \n  r2026.linha,\n  TRY_DIVIDE((r2026.receita_liquida - r2025.receita_liquida), r2025.receita_liquida) * 100 AS crescimento_percentual\nFROM receita_por_linha r2025\nJOIN receita_por_linha r2026 ON r2025.linha = r2026.linha\nWHERE r2025.ano = 2025 AND r2026.ano = 2026",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 664,
+        "chunk_index": 0,
+        "row_count": 4,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 2,
+       "columns": [
+        {
+         "name": "linha",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "crescimento_percentual",
+         "position": 1,
+         "type_name": "DECIMAL",
+         "type_precision": 38,
+         "type_scale": 6,
+         "type_text": "DECIMAL(38,6)"
+        }
+       ]
+      },
+      "total_byte_count": 664,
+      "total_chunk_count": 1,
+      "total_row_count": 4,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 4,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "assessment": "BAD",
+  "assessment_reasons": [
+   "RESULT_MISSING_COLUMNS",
+   "LLM_JUDGE_MISSING_OR_INCORRECT_FILTER"
+  ],
+  "benchmark_question_id": "<id>",
+  "eval_run_status": "DONE",
+  "expected_response": [
+   {
+    "response": "-- P7. Receita líquida por linha, jan a nov de 2026 contra jan a nov de 2025\nwith por_linha as (\n  select\n    p.linha,\n    sum(v.receita_liquida) filter (where v.data_venda between date'2025-01-01' and date'2025-11-30') as jan_nov_2025,\n    sum(v.receita_liquida) filter (where v.data_venda between date'2026-01-01' and date'2026-11-30') as jan_nov_2026\n  from electrolux.gold.fato_vendas v\n  join electrolux.gold.dim_produto p on p.id_produto = v.id_produto\n  where v.status = 'concluida'\n  group by p.linha\n)\nselect linha, jan_nov_2025, jan_nov_2026, (jan_nov_2026 / jan_nov_2025 - 1) * 100 as variacao_pct\nfrom por_linha\norder by variacao_pct desc",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 1096,
+        "chunk_index": 0,
+        "row_count": 4,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 4,
+       "columns": [
+        {
+         "name": "linha",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "jan_nov_2025",
+         "position": 1,
+         "type_name": "DECIMAL",
+         "type_precision": 28,
+         "type_scale": 2,
+         "type_text": "DECIMAL(28,2)"
+        },
+        {
+         "name": "jan_nov_2026",
+         "position": 2,
+         "type_name": "DECIMAL",
+         "type_precision": 28,
+         "type_scale": 2,
+         "type_text": "DECIMAL(28,2)"
+        },
+        {
+         "name": "variacao_pct",
+         "position": 3,
+         "type_name": "DECIMAL",
+         "type_precision": 38,
+         "type_scale": 6,
+         "type_text": "DECIMAL(38,6)"
+        }
+       ]
+      },
+      "total_byte_count": 1096,
+      "total_chunk_count": 1,
+      "total_row_count": 4,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 4,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "manual_assessment": false,
+  "result_id": "<id>",
+  "space_id": "<id>"
+ },
+ {
+  "actual_response": [
+   {
+    "response": "SELECT m.regiao, m.linha, m.mes, COALESCE(SUM(v.receita_liquida), 0) AS receita_liquida, m.valor_meta FROM `electrolux`.`baseline`.`fato_metas` m LEFT JOIN (SELECT v.id_venda, v.data_venda, v.sk_cliente, v.id_produto, v.quantidade, v.receita_liquida, r.regiao, p.linha FROM `electrolux`.`baseline`.`fato_vendas` v JOIN `electrolux`.`baseline`.`dim_cliente` c ON v.sk_cliente = c.sk_cliente AND c.versao_atual = TRUE JOIN `electrolux`.`baseline`.`dim_regiao` r ON c.uf = r.uf JOIN `electrolux`.`baseline`.`dim_produto` p ON v.id_produto = p.id_produto) v ON m.regiao = v.regiao AND m.linha = v.linha AND DATE_TRUNC('MONTH', v.data_venda) = DATE_TRUNC('MONTH', m.mes) WHERE YEAR(m.mes) = 2026 AND QUARTER(m.mes) = 3 GROUP BY m.regiao, m.linha, m.mes, m.valor_meta HAVING COALESCE(SUM(v.receita_liquida), 0) < m.valor_meta ORDER BY m.regiao, m.linha, m.mes",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 2872,
+        "chunk_index": 0,
+        "row_count": 29,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 5,
+       "columns": [
+        {
+         "name": "regiao",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "linha",
+         "position": 1,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "mes",
+         "position": 2,
+         "type_name": "DATE",
+         "type_text": "DATE"
+        },
+        {
+         "name": "receita_liquida",
+         "position": 3,
+         "type_name": "DECIMAL",
+         "type_precision": 28,
+         "type_scale": 2,
+         "type_text": "DECIMAL(28,2)"
+        },
+        {
+         "name": "valor_meta",
+         "position": 4,
+         "type_name": "DECIMAL",
+         "type_precision": 14,
+         "type_scale": 2,
+         "type_text": "DECIMAL(14,2)"
+        }
+       ]
+      },
+      "total_byte_count": 2872,
+      "total_chunk_count": 1,
+      "total_row_count": 29,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 29,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "assessment": "BAD",
+  "assessment_reasons": [
+   "RESULT_EXTRA_ROWS",
+   "LLM_JUDGE_INCORRECT_METRIC_CALCULATION"
+  ],
+  "benchmark_question_id": "<id>",
+  "eval_run_status": "DONE",
+  "expected_response": [
+   {
+    "response": "-- P13. Variação de fraseado da pergunta 10: mesmo resultado\nwith realizado as (\n  select r.regiao, sum(v.receita_liquida) as receita_liquida\n  from electrolux.gold.fato_vendas v\n  join electrolux.gold.dim_cliente c on c.sk_cliente = v.sk_cliente\n  join electrolux.gold.dim_regiao r on r.uf = c.uf\n  where v.status = 'concluida' and v.data_venda between date'2026-07-01' and date'2026-09-30'\n  group by r.regiao\n),\nmeta as (\n  select regiao, sum(valor_meta) as meta\n  from electrolux.gold.fato_metas\n  where mes between date'2026-07-01' and date'2026-09-01'\n  group by regiao\n)\nselect m.regiao, coalesce(r.receita_liquida, 0) / m.meta as atingimento\nfrom meta m\nleft join realizado r on r.regiao = m.regiao\nwhere coalesce(r.receita_liquida, 0) < m.meta\norder by atingimento",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 624,
+        "chunk_index": 0,
+        "row_count": 2,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 2,
+       "columns": [
+        {
+         "name": "regiao",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "atingimento",
+         "position": 1,
+         "type_name": "DECIMAL",
+         "type_precision": 38,
+         "type_scale": 10,
+         "type_text": "DECIMAL(38,10)"
+        }
+       ]
+      },
+      "total_byte_count": 624,
+      "total_chunk_count": 1,
+      "total_row_count": 2,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 2,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "manual_assessment": false,
+  "result_id": "<id>",
+  "space_id": "<id>"
+ },
+ {
+  "actual_response": [
+   {
+    "response": "WITH vendas_trimestre AS (SELECT r.regiao, SUM(v.receita_liquida) AS receita_liquida FROM electrolux.baseline.fato_vendas v JOIN electrolux.baseline.dim_cliente c ON v.sk_cliente = c.sk_cliente JOIN electrolux.baseline.dim_regiao r ON c.uf = r.uf JOIN electrolux.baseline.dim_data d ON v.data_venda = d.data WHERE d.ano = 2026 AND d.trimestre = 3 GROUP BY r.regiao), metas_trimestre AS (SELECT regiao, SUM(valor_meta) AS valor_meta FROM electrolux.baseline.fato_metas WHERE mes >= DATE('2026-07-01') AND mes <= DATE('2026-09-30') GROUP BY regiao) SELECT m.regiao FROM metas_trimestre m LEFT JOIN vendas_trimestre v ON m.regiao = v.regiao WHERE COALESCE(v.receita_liquida, 0) < m.valor_meta",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 424,
+        "chunk_index": 0,
+        "row_count": 2,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 1,
+       "columns": [
+        {
+         "name": "regiao",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        }
+       ]
+      },
+      "total_byte_count": 424,
+      "total_chunk_count": 1,
+      "total_row_count": 2,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 2,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "assessment": "BAD",
+  "assessment_reasons": [
+   "RESULT_MISSING_COLUMNS",
+   "LLM_JUDGE_INCOMPLETE_OR_PARTIAL_OUTPUT"
+  ],
+  "benchmark_question_id": "<id>",
+  "eval_run_status": "DONE",
+  "expected_response": [
+   {
+    "response": "-- P10. Regiões abaixo de 100% da meta no 3º tri de 2026. 0.9 = 90%\nwith realizado as (\n  select r.regiao, sum(v.receita_liquida) as receita_liquida\n  from electrolux.gold.fato_vendas v\n  join electrolux.gold.dim_cliente c on c.sk_cliente = v.sk_cliente\n  join electrolux.gold.dim_regiao r on r.uf = c.uf\n  where v.status = 'concluida' and v.data_venda between date'2026-07-01' and date'2026-09-30'\n  group by r.regiao\n),\nmeta as (\n  select regiao, sum(valor_meta) as meta\n  from electrolux.gold.fato_metas\n  where mes between date'2026-07-01' and date'2026-09-01'\n  group by regiao\n)\nselect m.regiao, coalesce(r.receita_liquida, 0) / m.meta as atingimento\nfrom meta m\nleft join realizado r on r.regiao = m.regiao\nwhere coalesce(r.receita_liquida, 0) < m.meta\norder by atingimento",
+    "response_type": "SQL",
+    "sql_execution_result": {
+     "manifest": {
+      "chunks": [
+       {
+        "byte_count": 624,
+        "chunk_index": 0,
+        "row_count": 2,
+        "row_offset": 0
+       }
+      ],
+      "format": "PROTOBUF_ARRAY",
+      "schema": {
+       "column_count": 2,
+       "columns": [
+        {
+         "name": "regiao",
+         "position": 0,
+         "type_name": "STRING",
+         "type_text": "STRING"
+        },
+        {
+         "name": "atingimento",
+         "position": 1,
+         "type_name": "DECIMAL",
+         "type_precision": 38,
+         "type_scale": 10,
+         "type_text": "DECIMAL(38,10)"
+        }
+       ]
+      },
+      "total_byte_count": 624,
+      "total_chunk_count": 1,
+      "total_row_count": 2,
+      "truncated": false
+     },
+     "result": {
+      "chunk_index": 0,
+      "row_count": 2,
+      "row_offset": 0
+     },
+     "statement_id": "<uuid>",
+     "status": {
+      "state": "SUCCEEDED"
+     }
+    }
+   }
+  ],
+  "manual_assessment": false,
+  "result_id": "<id>",
+  "space_id": "<id>"
+ }
+]

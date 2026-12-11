@@ -1,0 +1,215 @@
+{
+  "1": [
+    {
+      "chamados": "513"
+    }
+  ],
+  "2": [
+    {
+      "produtos": "50"
+    }
+  ],
+  "3": [
+    {
+      "regiao": "Sudeste",
+      "receita_liquida": "38763582.74"
+    },
+    {
+      "regiao": "Nordeste",
+      "receita_liquida": "20605889.58"
+    },
+    {
+      "regiao": "Sul",
+      "receita_liquida": "15582699.13"
+    },
+    {
+      "regiao": "Centro-Oeste",
+      "receita_liquida": "9185884.65"
+    },
+    {
+      "regiao": "Norte",
+      "receita_liquida": "7462292.28"
+    }
+  ],
+  "4": [
+    {
+      "produto": "Freezer REF-137",
+      "receita_liquida": "1343906.69"
+    },
+    {
+      "produto": "Adega REF-135",
+      "receita_liquida": "1298110.46"
+    },
+    {
+      "produto": "Geladeira REF-132",
+      "receita_liquida": "1296685.75"
+    },
+    {
+      "produto": "Adega REF-123",
+      "receita_liquida": "1241470.85"
+    },
+    {
+      "produto": "Adega REF-119",
+      "receita_liquida": "1236775.77"
+    }
+  ],
+  "5": [
+    {
+      "tipo_canal": "e-commerce próprio",
+      "ticket_medio": "2946.242206931702"
+    },
+    {
+      "tipo_canal": "revenda",
+      "ticket_medio": "2940.695934065934"
+    },
+    {
+      "tipo_canal": "varejista",
+      "ticket_medio": "2924.413439803440"
+    }
+  ],
+  "6": [
+    {
+      "setembro_2026": "8020182.68",
+      "outubro_2026": "8210853.02",
+      "variacao_pct": "2.377382"
+    }
+  ],
+  "7": [
+    {
+      "linha": "cocção",
+      "jan_nov_2025": "20749675.71",
+      "jan_nov_2026": "22481074.61",
+      "variacao_pct": "8.344222"
+    },
+    {
+      "linha": "refrigeração",
+      "jan_nov_2025": "33640564.00",
+      "jan_nov_2026": "36363120.13",
+      "variacao_pct": "8.093075"
+    },
+    {
+      "linha": "portáteis",
+      "jan_nov_2025": "4634279.16",
+      "jan_nov_2026": "4977960.27",
+      "variacao_pct": "7.416064"
+    },
+    {
+      "linha": "lavanderia",
+      "jan_nov_2025": "26255645.07",
+      "jan_nov_2026": "27778193.37",
+      "variacao_pct": "5.798937"
+    }
+  ],
+  "8": [
+    {
+      "mes": "2026-01-01",
+      "receita_acumulada": "7298516.02"
+    },
+    {
+      "mes": "2026-02-01",
+      "receita_acumulada": "13514164.30"
+    },
+    {
+      "mes": "2026-03-01",
+      "receita_acumulada": "21557422.85"
+    },
+    {
+      "mes": "2026-04-01",
+      "receita_acumulada": "28495508.57"
+    },
+    {
+      "mes": "2026-05-01",
+      "receita_acumulada": "37598567.87"
+    },
+    {
+      "mes": "2026-06-01",
+      "receita_acumulada": "45378991.44"
+    },
+    {
+      "mes": "2026-07-01",
+      "receita_acumulada": "54020456.79"
+    },
+    {
+      "mes": "2026-08-01",
+      "receita_acumulada": "62119208.20"
+    },
+    {
+      "mes": "2026-09-01",
+      "receita_acumulada": "70139390.88"
+    },
+    {
+      "mes": "2026-10-01",
+      "receita_acumulada": "78350243.90"
+    },
+    {
+      "mes": "2026-11-01",
+      "receita_acumulada": "91600348.38"
+    }
+  ],
+  "9": [
+    {
+      "linha": "lavanderia",
+      "taxa_acionamento": "0.15595229694446405"
+    },
+    {
+      "linha": "refrigeração",
+      "taxa_acionamento": "0.06334203287014178"
+    },
+    {
+      "linha": "portáteis",
+      "taxa_acionamento": "0.06020366038255126"
+    },
+    {
+      "linha": "cocção",
+      "taxa_acionamento": "0.05933560832927084"
+    }
+  ],
+  "10": [
+    {
+      "regiao": "Nordeste",
+      "atingimento": "0.8203684517"
+    },
+    {
+      "regiao": "Norte",
+      "atingimento": "0.9654099416"
+    }
+  ],
+  "11": [
+    {
+      "canal": "Loja Online Site",
+      "chamados_em_garantia": "90"
+    }
+  ],
+  "12": [
+    {
+      "regiao": "Sudeste",
+      "receita_liquida": "38763582.74"
+    },
+    {
+      "regiao": "Nordeste",
+      "receita_liquida": "20605889.58"
+    },
+    {
+      "regiao": "Sul",
+      "receita_liquida": "15582699.13"
+    },
+    {
+      "regiao": "Centro-Oeste",
+      "receita_liquida": "9185884.65"
+    },
+    {
+      "regiao": "Norte",
+      "receita_liquida": "7462292.28"
+    }
+  ],
+  "13": [
+    {
+      "regiao": "Nordeste",
+      "atingimento": "0.8203684517"
+    },
+    {
+      "regiao": "Norte",
+      "atingimento": "0.9654099416"
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "1": [
+    {
+      "chamados": 513
+    }
+  ],
+  "2": [
+    {
+      "produtos": 50
+    }
+  ],
+  "3": [
+    {
+      "regiao": "Sudeste",
+      "receita_liquida": 38763582.74
+    },
+    {
+      "regiao": "Nordeste",
+      "receita_liquida": 20605889.58
+    },
+    {
+      "regiao": "Sul",
+      "receita_liquida": 15582699.13
+    },
+    {
+      "regiao": "Centro-Oeste",
+      "receita_liquida": 9185884.65
+    },
+    {
+      "regiao": "Norte",
+      "receita_liquida": 7462292.28
+    }
+  ],
+  "4": [
+    {
+      "id_produto": "P0038",
+      "nome": "Freezer REF-137",
+      "linha": "refrigeração",
+      "receita_liquida": 1343906.69
+    },
+    {
+      "id_produto": "P0036",
+      "nome": "Adega REF-135",
+      "linha": "refrigeração",
+      "receita_liquida": 1298110.46
+    },
+    {
+      "id_produto": "P0033",
+      "nome": "Geladeira REF-132",
+      "linha": "refrigeração",
+      "receita_liquida": 1296685.75
+    },
+    {
+      "id_produto": "P0024",
+      "nome": "Adega REF-123",
+      "linha": "refrigeração",
+      "receita_liquida": 1241470.85
+    },
+    {
+      "id_produto": "P0020",
+      "nome": "Adega REF-119",
+      "linha": "refrigeração",
+      "receita_liquida": 1236775.77
+    }
+  ],
+  "5": [
+    {
+      "tipo_canal": "e-commerce próprio",
+      "receita_liquida": 5780527.21,
+      "pedidos": 1962,
+      "ticket_medio": 2946.24
+    },
+    {
+      "tipo_canal": "revenda",
+      "receita_liquida": 5887273.26,
+      "pedidos": 2002,
+      "ticket_medio": 2940.7
+    },
+    {
+      "tipo_canal": "varejista",
+      "receita_liquida": 13092598.97,
+      "pedidos": 4477,
+      "ticket_medio": 2924.41
+    }
+  ],
+  "6": [
+    {
+      "receita_set_2026": 8020182.68,
+      "receita_out_2026": 8210853.02,
+      "variacao_pct": 2.38
+    }
+  ],
+  "7": [
+    {
+      "linha": "cocção",
+      "receita_2025": 20749675.71,
+      "receita_2026": 22481074.61,
+      "variacao_pct": 8.34
+    },
+    {
+      "linha": "lavanderia",
+      "receita_2025": 26255645.07,
+      "receita_2026": 27778193.37,
+      "variacao_pct": 5.8
+    },
+    {
+      "linha": "portáteis",
+      "receita_2025": 4634279.16,
+      "receita_2026": 4977960.27,
+      "variacao_pct": 7.42
+    },
+    {
+      "linha": "refrigeração",
+      "receita_2025": 33640564.0,
+      "receita_2026": 36363120.13,
+      "variacao_pct": 8.09
+    }
+  ],
+  "8": [
+    {
+      "mes": 1,
+      "receita_liquida": 7298516.02,
+      "receita_acumulada": 7298516.02
+    },
+    {
+      "mes": 2,
+      "receita_liquida": 6215648.28,
+      "receita_acumulada": 13514164.3
+    },
+    {
+      "mes": 3,
+      "receita_liquida": 8043258.55,
+      "receita_acumulada": 21557422.85
+    },
+    {
+      "mes": 4,
+      "receita_liquida": 6938085.72,
+      "receita_acumulada": 28495508.57
+    },
+    {
+      "mes": 5,
+      "receita_liquida": 9103059.3,
+      "receita_acumulada": 37598567.87
+    },
+    {
+      "mes": 6,
+      "receita_liquida": 7780423.57,
+      "receita_acumulada": 45378991.44
+    },
+    {
+      "mes": 7,
+      "receita_liquida": 8641465.35,
+      "receita_acumulada": 54020456.79
+    },
+    {
+      "mes": 8,
+      "receita_liquida": 8098751.41,
+      "receita_acumulada": 62119208.2
+    },
+    {
+      "mes": 9,
+      "receita_liquida": 8020182.68,
+      "receita_acumulada": 70139390.88
+    },
+    {
+      "mes": 10,
+      "receita_liquida": 8210853.02,
+      "receita_acumulada": 78350243.9
+    },
+    {
+      "mes": 11,
+      "receita_liquida": 13250104.48,
+      "receita_acumulada": 91600348.38
+    }
+  ],
+  "9": [
+    {
+      "linha": "lavanderia",
+      "chamados_garantia": 2210,
+      "unidades": 14171,
+      "taxa_pct": 15.6
+    },
+    {
+      "linha": "refrigeração",
+      "chamados_garantia": 898,
+      "unidades": 14177,
+      "taxa_pct": 6.33
+    },
+    {
+      "linha": "portáteis",
+      "chamados_garantia": 875,
+      "unidades": 14534,
+      "taxa_pct": 6.02
+    },
+    {
+      "linha": "cocção",
+      "chamados_garantia": 852,
+      "unidades": 14359,
+      "taxa_pct": 5.93
+    }
+  ],
+  "10": [
+    {
+      "regiao": "Nordeste",
+      "receita_liquida": 5428542.25,
+      "meta": 6617200.16,
+      "atingimento_pct": 82.04
+    },
+    {
+      "regiao": "Norte",
+      "receita_liquida": 2097327.09,
+      "meta": 2172473.06,
+      "atingimento_pct": 96.54
+    }
+  ],
+  "11": [
+    {
+      "id_canal": "C11",
+      "canal": "Loja Online Site",
+      "tipo_canal": "e-commerce próprio",
+      "chamados_garantia": 90
+    }
+  ],
+  "12": [
+    {
+      "regiao": "Sudeste",
+      "receita_liquida": 38763582.74
+    },
+    {
+      "regiao": "Nordeste",
+      "receita_liquida": 20605889.58
+    },
+    {
+      "regiao": "Sul",
+      "receita_liquida": 15582699.13
+    },
+    {
+      "regiao": "Centro-Oeste",
+      "receita_liquida": 9185884.65
+    },
+    {
+      "regiao": "Norte",
+      "receita_liquida": 7462292.28
+    }
+  ],
+  "13": [
+    {
+      "regiao": "Nordeste",
+      "receita_liquida": 5428542.25,
+      "meta": 6617200.16,
+      "atingimento_pct": 82.04
+    },
+    {
+      "regiao": "Norte",
+      "receita_liquida": 2097327.09,
+      "meta": 2172473.06,
+      "atingimento_pct": 96.54
+    }
+  ]
+}

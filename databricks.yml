@@ -1,0 +1,17 @@
+bundle:
+  name: desafio_genie
+
+include:
+  - resources/*.yml
+
+variables:
+  catalogo:
+    description: Catálogo do Unity Catalog onde ficam todas as camadas
+    default: electrolux
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      profile: DEFAULT

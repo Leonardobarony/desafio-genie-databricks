@@ -1,0 +1,30 @@
+{
+  "measures": [
+    {
+      "alias": "ticket_medio",
+      "sql": "SUM(vendas.receita_liquida) / COUNT(DISTINCT vendas.id_pedido)",
+      "display_name": "ticket médio",
+      "synonyms": ["valor médio por pedido", "ticket"]
+    },
+    {
+      "alias": "numero_de_pedidos",
+      "sql": "COUNT(DISTINCT vendas.id_pedido)",
+      "display_name": "número de pedidos",
+      "synonyms": ["quantidade de pedidos", "total de pedidos"]
+    },
+    {
+      "alias": "atingimento_da_meta",
+      "sql": "SUM(metas_realizado.receita_liquida) / SUM(metas_realizado.valor_meta)",
+      "display_name": "atingimento da meta",
+      "synonyms": ["percentual da meta", "cumprimento da meta", "realizado sobre a meta"]
+    }
+  ],
+  "expressions": [
+    {
+      "alias": "mes_da_venda",
+      "sql": "DATE_TRUNC('MONTH', vendas.data_venda)",
+      "display_name": "mês da venda"
+    }
+  ],
+  "filters": []
+}

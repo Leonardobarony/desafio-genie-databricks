@@ -1,0 +1,23 @@
+# Um único pipeline para bronze, silver e gold (a Free Edition permite 1 ativo por tipo).
+resources:
+  pipelines:
+    electrolux_medalhao:
+      name: electrolux_medalhao
+      catalog: ${var.catalogo}
+      schema: bronze
+      serverless: true
+      root_path: ../src
+      libraries:
+        - file:
+            path: ../src/02_bronze/bronze.py
+        - file:
+            path: ../src/03_silver/silver.py
+        - file:
+            path: ../src/03_silver/clientes_scd2.py
+        - file:
+            path: ../src/04_gold/dimensoes.py
+        - file:
+            path: ../src/04_gold/fatos.py
+      configuration:
+        catalogo: ${var.catalogo}
+        fonte: ${workspace.file_path}/src

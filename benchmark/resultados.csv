@@ -1,0 +1,1057 @@
+rodada,execucao,numero,sql_genie,resultado,causa_erro,correcao
+R0,1,1,"SELECT COUNT(`id_chamado`) AS chamados_abertos
+FROM `electrolux`.`baseline`.`fato_chamados`
+WHERE `data_abertura` >= DATE('2026-10-01')
+  AND `data_abertura` < DATE('2026-11-01')
+  AND `data_abertura` IS NOT NULL;",certo,,
+R0,1,2,"SELECT COUNT(DISTINCT `id_produto`) AS quantidade_produtos_lavanderia
+FROM `electrolux`.`baseline`.`dim_produto`
+WHERE `linha` ILIKE '%lavanderia%' AND `linha` IS NOT NULL;",certo,,
+R0,1,3,"SELECT r.regiao, SUM(v.receita_liquida) AS receita_liquida_total
+FROM `electrolux`.`baseline`.`fato_vendas` v
+JOIN `electrolux`.`baseline`.`dim_cliente` c ON v.sk_cliente = c.sk_cliente
+JOIN `electrolux`.`baseline`.`dim_regiao` r ON c.uf = r.uf
+WHERE YEAR(v.data_venda) = 2026
+  AND v.receita_liquida IS NOT NULL
+  AND r.regiao IS NOT NULL
+GROUP BY r.regiao
+ORDER BY receita_liquida_total DESC",certo,,
+R0,1,4,"WITH ranked_products AS (
+  SELECT 
+    p.`id_produto`,
+    p.`nome`,
+    SUM(v.`receita_liquida`) AS receita_liquida_total,
+    RANK() OVER (ORDER BY SUM(v.`receita_liquida`) DESC) AS rank
+  FROM `electrolux`.`baseline`.`fato_vendas` v
+  JOIN `electrolux`.`baseline`.`dim_produto` p ON v.`id_produto` = p.`id_produto`
+  WHERE YEAR(v.`data_venda`) = 2026
+    AND v.`receita_liquida` IS NOT NULL
+    AND v.`id_produto` IS NOT NULL
+  GROUP BY p.`id_produto`, p.`nome`
+)
+SELECT `id_produto`, `nome`, receita_liquida_total
+FROM ranked_products
+WHERE rank <= 5
+ORDER BY receita_liquida_total DESC",certo,,
+R0,1,5,"SELECT c.tipo, try_divide(SUM(v.receita_liquida),SUM(v.quantidade)) AS ticket_medio
+FROM `electrolux`.`baseline`.`fato_vendas` v
+JOIN `electrolux`.`baseline`.`dim_canal` c ON v.id_canal = c.id_canal
+JOIN `electrolux`.`baseline`.`dim_data` d ON v.data_venda = d.data
+WHERE d.trimestre = 3 AND d.ano = 2026
+  AND c.tipo IS NOT NULL
+  AND v.receita_liquida IS NOT NULL
+  AND v.quantidade IS NOT NULL
+GROUP BY c.tipo",errado,Ticket calculado por quantidade (não por pedidos distintos) e sem filtrar vendas concluídas,
+R0,1,6,"WITH monthly_revenue AS (
+  SELECT date_trunc('MONTH', fato_vendas.data_venda) AS mes,
+         SUM(fato_vendas.receita_liquida) AS receita_liquida
+  FROM electrolux.baseline.fato_vendas
+  WHERE fato_vendas.data_venda IS NOT NULL
+    AND fato_vendas.receita_liquida IS NOT NULL
+    AND date_trunc('MONTH', fato_vendas.data_venda) IN ('2026-09-01', '2026-10-01')
+  GROUP BY date_trunc('MONTH', fato_vendas.data_venda)
+)
+SELECT 
+  MAX(CASE WHEN mes = '2026-09-01' THEN receita_liquida END) AS receita_liquida_setembro,
+  MAX(CASE WHEN mes = '2026-10-01' THEN receita_liquida END) AS receita_liquida_outubro,
+  TRY_DIVIDE(MAX(CASE WHEN mes = '2026-10-01' THEN receita_liquida END), MAX(CASE WHEN mes = '2026-09-01' THEN receita_liquida END)) AS comparacao_outubro_vs_setembro
+FROM monthly_revenue;",errado,Sem filtro de status: inclui vendas canceladas,
+R0,1,7,"WITH receita_por_linha AS (
+  SELECT 
+    dim_produto.linha,
+    YEAR(fato_vendas.data_venda) AS ano,
+    SUM(fato_vendas.receita_liquida) AS receita_liquida
+  FROM electrolux.baseline.fato_vendas fato_vendas
+  JOIN electrolux.baseline.dim_produto dim_produto ON fato_vendas.id_produto = dim_produto.id_produto
+  WHERE fato_vendas.data_venda >= '2025-01-01' AND fato_vendas.data_venda <= '2026-11-30'
+    AND MONTH(fato_vendas.data_venda) >= 1 AND MONTH(fato_vendas.data_venda) <= 11
+    AND dim_produto.linha IS NOT NULL
+    AND fato_vendas.receita_liquida IS NOT NULL
+  GROUP BY dim_produto.linha, YEAR(fato_vendas.data_venda)
+)
+SELECT 
+  r2026.linha,
+  TRY_DIVIDE((r2026.receita_liquida - r2025.receita_liquida), r2025.receita_liquida) * 100 AS crescimento_percentual
+FROM receita_por_linha r2025
+JOIN receita_por_linha r2026 ON r2025.linha = r2026.linha
+WHERE r2025.ano = 2025 AND r2026.ano = 2026",errado,Sem filtro de status: inclui vendas canceladas,
+R0,1,8,"SELECT DATE_TRUNC('MONTH', d.data) AS mes, SUM(fv.receita_liquida) AS receita_liquida_mes, SUM(SUM(fv.receita_liquida)) OVER (ORDER BY DATE_TRUNC('MONTH', d.data)) AS receita_liquida_acumulada
+FROM `electrolux`.`baseline`.`fato_vendas` fv
+JOIN `electrolux`.`baseline`.`dim_data` d ON fv.data_venda = d.data
+WHERE d.ano = 2026 AND fv.receita_liquida IS NOT NULL AND d.data IS NOT NULL
+GROUP BY DATE_TRUNC('MONTH', d.data)
+ORDER BY mes",errado,Sem filtro de status: inclui vendas canceladas,
+R0,1,9,"WITH vendas_2025 AS (
+  SELECT v.`id_venda`, p.`linha`
+  FROM `electrolux`.`baseline`.`fato_vendas` v
+  JOIN `electrolux`.`baseline`.`dim_produto` p ON v.`id_produto` = p.`id_produto`
+  WHERE YEAR(v.`data_venda`) = 2025 AND p.`linha` IS NOT NULL
+),
+chamados_garantia AS (
+  SELECT c.`id_venda`
+  FROM `electrolux`.`baseline`.`fato_chamados` c
+  WHERE c.`em_garantia` = TRUE AND c.`id_venda` IS NOT NULL
+)
+SELECT v.`linha`,
+  COUNT(DISTINCT v.`id_venda`) AS total_vendas,
+  COUNT(DISTINCT CASE WHEN cg.`id_venda` IS NOT NULL THEN v.`id_venda` END) AS vendas_com_garantia,
+  try_divide(100.0 * COUNT(DISTINCT CASE WHEN cg.`id_venda` IS NOT NULL THEN v.`id_venda` END),COUNT(DISTINCT v.`id_venda`)) AS taxa_acionamento_garantia
+FROM vendas_2025 v
+LEFT JOIN chamados_garantia cg ON v.`id_venda` = cg.`id_venda`
+GROUP BY v.`linha`
+ORDER BY taxa_acionamento_garantia DESC",errado,Não aplica a janela de 12 meses da garantia; conta vendas com qualquer chamado em garantia,
+R0,1,10,"WITH vendas_trimestre AS (SELECT r.regiao, SUM(v.receita_liquida) AS receita_liquida FROM electrolux.baseline.fato_vendas v JOIN electrolux.baseline.dim_cliente c ON v.sk_cliente = c.sk_cliente JOIN electrolux.baseline.dim_regiao r ON c.uf = r.uf JOIN electrolux.baseline.dim_data d ON v.data_venda = d.data WHERE d.ano = 2026 AND d.trimestre = 3 GROUP BY r.regiao), metas_trimestre AS (SELECT regiao, SUM(valor_meta) AS valor_meta FROM electrolux.baseline.fato_metas WHERE mes >= DATE('2026-07-01') AND mes <= DATE('2026-09-30') GROUP BY regiao) SELECT m.regiao FROM metas_trimestre m LEFT JOIN vendas_trimestre v ON m.regiao = v.regiao WHERE COALESCE(v.receita_liquida, 0) < m.valor_meta",errado,"Sem filtro de status e devolve só as regiões, sem o atingimento",
+R0,1,11,"WITH chamados_refrigeracao AS (
+  SELECT 
+    `dim_canal`.`nome` AS canal_nome,
+    COUNT(*) AS chamados_em_garantia
+  FROM `electrolux`.`baseline`.`fato_chamados`
+  JOIN `electrolux`.`baseline`.`fato_vendas` ON `fato_chamados`.`id_venda` = `fato_vendas`.`id_venda`
+  JOIN `electrolux`.`baseline`.`dim_produto` ON `fato_vendas`.`id_produto` = `dim_produto`.`id_produto`
+  JOIN `electrolux`.`baseline`.`dim_canal` ON `fato_vendas`.`id_canal` = `dim_canal`.`id_canal`
+  WHERE 
+    `fato_chamados`.`em_garantia` = TRUE
+    AND `dim_produto`.`linha` ILIKE '%refrigeração%'
+    AND YEAR(`fato_chamados`.`data_abertura`) = 2026
+    AND `dim_canal`.`nome` IS NOT NULL
+  GROUP BY `dim_canal`.`nome`
+)
+SELECT canal_nome, chamados_em_garantia
+FROM (
+  SELECT canal_nome, chamados_em_garantia, RANK() OVER (ORDER BY chamados_em_garantia DESC) AS rnk
+  FROM chamados_refrigeracao
+)
+WHERE rnk = 1;",certo,,
+R0,1,12,"SELECT r.regiao, SUM(v.receita_liquida) AS faturamento_liquido
+FROM `electrolux`.`baseline`.`fato_vendas` v
+JOIN `electrolux`.`baseline`.`dim_cliente` c ON v.sk_cliente = c.sk_cliente
+JOIN `electrolux`.`baseline`.`dim_regiao` r ON c.uf = r.uf
+WHERE YEAR(v.data_venda) = 2026
+  AND v.receita_liquida IS NOT NULL
+  AND r.regiao IS NOT NULL
+GROUP BY r.regiao
+ORDER BY faturamento_liquido DESC;",certo,,
+R0,1,13,"SELECT m.regiao, m.linha, m.mes, COALESCE(SUM(v.receita_liquida), 0) AS receita_liquida, m.valor_meta FROM `electrolux`.`baseline`.`fato_metas` m LEFT JOIN (SELECT v.id_venda, v.data_venda, v.sk_cliente, v.id_produto, v.quantidade, v.receita_liquida, r.regiao, p.linha FROM `electrolux`.`baseline`.`fato_vendas` v JOIN `electrolux`.`baseline`.`dim_cliente` c ON v.sk_cliente = c.sk_cliente AND c.versao_atual = TRUE JOIN `electrolux`.`baseline`.`dim_regiao` r ON c.uf = r.uf JOIN `electrolux`.`baseline`.`dim_produto` p ON v.id_produto = p.id_produto) v ON m.regiao = v.regiao AND m.linha = v.linha AND DATE_TRUNC('MONTH', v.data_venda) = DATE_TRUNC('MONTH', m.mes) WHERE YEAR(m.mes) = 2026 AND QUARTER(m.mes) = 3 GROUP BY m.regiao, m.linha, m.mes, m.valor_meta HAVING COALESCE(SUM(v.receita_liquida), 0) < m.valor_meta ORDER BY m.regiao, m.linha, m.mes",errado,"Granularidade região x linha x mês, região atual do cliente e sem filtro de status",
+R1,1,1,"SELECT COUNT(*) AS chamados_abertos
+FROM `electrolux`.`gold`.`fato_chamados` AS fato_chamados
+JOIN `electrolux`.`gold`.`dim_data` AS dim_data_2
+  ON fato_chamados.`data_abertura` = dim_data_2.`data`
+WHERE dim_data_2.`ano` = 2026
+  AND dim_data_2.`mes` = 10
+  AND fato_chamados.`data_abertura` IS NOT NULL",certo,,
+R1,1,2,"SELECT COUNT(*) AS quantidade_produtos_lavanderia
+FROM `electrolux`.`gold`.`dim_produto`
+WHERE `linha` ILIKE '%lavanderia%'
+AND `linha` IS NOT NULL;",certo,,
+R1,1,3,"SELECT 
+  `dim_regiao_2`.`regiao`,
+  SUM(`fato_vendas`.`receita_liquida`) AS receita_liquida
+FROM `electrolux`.`gold`.`fato_vendas`
+JOIN `electrolux`.`gold`.`dim_data` AS `dim_data_2` ON `fato_vendas`.`data_venda` = `dim_data_2`.`data`
+JOIN `electrolux`.`gold`.`dim_cliente` AS `dim_cliente_2` ON `fato_vendas`.`sk_cliente` = `dim_cliente_2`.`sk_cliente`
+JOIN `electrolux`.`gold`.`dim_regiao` AS `dim_regiao_2` ON `dim_cliente_2`.`uf` = `dim_regiao_2`.`uf`
+WHERE `dim_data_2`.`ano` = 2026
+  AND `fato_vendas`.`status` ILIKE 'concluida'
+  AND `dim_regiao_2`.`regiao` IS NOT NULL
+  AND `fato_vendas`.`receita_liquida` IS NOT NULL
+GROUP BY `dim_regiao_2`.`regiao`
+ORDER BY receita_liquida DESC;",certo,,
+R1,1,4,"WITH receita_produto AS (
+  SELECT 
+    p.id_produto, 
+    p.nome, 
+    SUM(fv.receita_liquida) AS receita_liquida_total
+  FROM electrolux.gold.fato_vendas fv
+  JOIN electrolux.gold.dim_produto p ON fv.id_produto = p.id_produto
+  JOIN electrolux.gold.dim_data d ON fv.data_venda = d.data
+  WHERE d.ano = 2026
+    AND fv.status = 'concluida'
+    AND fv.receita_liquida > 0
+    AND fv.id_produto IS NOT NULL
+  GROUP BY p.id_produto, p.nome
+)
+SELECT id_produto, nome, receita_liquida_total
+FROM (
+  SELECT *, RANK() OVER (ORDER BY receita_liquida_total DESC) AS rk
+  FROM receita_produto
+) t
+WHERE rk <= 5
+ORDER BY receita_liquida_total DESC, id_produto",certo,,
+R1,1,5,"SELECT 
+  dim_canal_2.tipo AS tipo_canal,
+  try_divide(SUM(fato_vendas.receita_liquida),SUM(fato_vendas.quantidade)) AS ticket_medio
+FROM 
+  electrolux.gold.fato_vendas
+JOIN 
+  electrolux.gold.dim_data AS dim_data_2 ON fato_vendas.data_venda = dim_data_2.data
+JOIN 
+  electrolux.gold.dim_canal AS dim_canal_2 ON fato_vendas.id_canal = dim_canal_2.id_canal
+WHERE 
+  fato_vendas.status = 'concluida'
+  AND dim_data_2.ano = 2026
+  AND dim_data_2.trimestre = 3
+  AND dim_canal_2.tipo IS NOT NULL
+  AND fato_vendas.receita_liquida IS NOT NULL
+GROUP BY 
+  dim_canal_2.tipo
+ORDER BY 
+  ticket_medio DESC;",errado,"Ticket por quantidade, não por pedidos distintos (definição de ticket médio ausente)",
+R1,1,6,"WITH receita_mensal AS (
+  SELECT DATE_TRUNC('MONTH', `fato_vendas`.`data_venda`) AS mes,
+         SUM(`fato_vendas`.`receita_liquida`) AS receita_liquida
+  FROM `electrolux`.`gold`.`fato_vendas`
+  WHERE `fato_vendas`.`status` = 'concluida'
+    AND DATE_TRUNC('MONTH', `fato_vendas`.`data_venda`) IN ('2026-09-01', '2026-10-01')
+  GROUP BY mes
+)
+SELECT 
+  mes,
+  receita_liquida,
+  TRY_DIVIDE(receita_liquida, LAG(receita_liquida) OVER (ORDER BY mes)) AS comparacao_relativa,
+  100 * TRY_DIVIDE(receita_liquida - LAG(receita_liquida) OVER (ORDER BY mes), LAG(receita_liquida) OVER (ORDER BY mes)) AS variacao_percentual
+FROM receita_mensal
+ORDER BY mes",errado,"Filtro de status correto; devolve uma linha por mês com variação sobre LAG, formato diferente do esperado",
+R1,1,7,"WITH receita_por_linha AS (
+  SELECT 
+    dim_produto.linha,
+    dim_data.ano,
+    SUM(fato_vendas.receita_liquida) AS receita_liquida
+  FROM electrolux.gold.fato_vendas
+  INNER JOIN electrolux.gold.dim_produto ON fato_vendas.id_produto = dim_produto.id_produto
+  INNER JOIN electrolux.gold.dim_data ON fato_vendas.data_venda = dim_data.data
+  WHERE (
+    (dim_data.ano = 2025 OR dim_data.ano = 2026)
+    AND dim_data.mes >= 1 AND dim_data.mes <= 11
+    AND fato_vendas.status = 'concluida'
+    AND dim_produto.linha IS NOT NULL
+    AND fato_vendas.receita_liquida IS NOT NULL
+  )
+  GROUP BY dim_produto.linha, dim_data.ano
+)
+SELECT 
+  r2026.linha,
+  TRY_DIVIDE(100 * (r2026.receita_liquida - r2025.receita_liquida), r2025.receita_liquida) AS crescimento_percentual
+FROM receita_por_linha r2026
+INNER JOIN receita_por_linha r2025 ON r2026.linha = r2025.linha
+WHERE r2026.ano = 2026 AND r2025.ano = 2025;",errado,"Filtro correto; devolve só o percentual, sem as receitas de 2025 e 2026",
+R1,1,8,"SELECT DATE_TRUNC('MONTH', `fato_vendas`.`data_venda`) AS mes, SUM(`fato_vendas`.`receita_liquida`) AS receita_liquida_acumulada
+FROM `electrolux`.`gold`.`fato_vendas`
+JOIN `electrolux`.`gold`.`dim_data` AS dim_data_2 ON `fato_vendas`.`data_venda` = dim_data_2.`data`
+WHERE `fato_vendas`.`status` = 'concluida'
+  AND dim_data_2.`ano` = 2026
+  AND `fato_vendas`.`data_venda` IS NOT NULL
+  AND `fato_vendas`.`receita_liquida` IS NOT NULL
+GROUP BY DATE_TRUNC('MONTH', `fato_vendas`.`data_venda`)
+ORDER BY mes",errado,"Filtro correto; devolve a receita mensal, sem o acumulado",
+R1,1,9,"SELECT 
+  dp.linha,
+  try_divide(100 * COUNT(DISTINCT fc.id_venda),COUNT(DISTINCT fv.id_venda)) AS taxa_acionamento_garantia
+FROM `electrolux`.`gold`.`fato_vendas` fv
+JOIN `electrolux`.`gold`.`dim_produto` dp ON fv.id_produto = dp.id_produto
+LEFT JOIN `electrolux`.`gold`.`fato_chamados` fc ON fv.id_venda = fc.id_venda AND fc.em_garantia = TRUE
+JOIN `electrolux`.`gold`.`dim_data` dd ON fv.data_venda = dd.data
+WHERE fv.status = 'concluida' AND dd.ano = 2025 AND dp.linha IS NOT NULL
+GROUP BY dp.linha
+HAVING COUNT(DISTINCT fv.id_venda) > 0",errado,Filtro de status correto; sem janela de 12 meses da garantia (conta qualquer chamado em garantia),
+R1,1,10,"WITH metas AS (
+  SELECT fm.regiao, fm.linha, SUM(fm.valor_meta) AS meta_trimestre
+  FROM `electrolux`.`gold`.`fato_metas` fm
+  JOIN `electrolux`.`gold`.`dim_data` dd ON fm.mes = dd.data
+  WHERE dd.ano = 2026 AND dd.trimestre = 3 AND fm.regiao IS NOT NULL AND fm.linha IS NOT NULL
+  GROUP BY fm.regiao, fm.linha
+),
+receitas AS (
+  SELECT reg.regiao, dp.linha, SUM(fv.receita_liquida) AS receita_trimestre
+  FROM `electrolux`.`gold`.`fato_vendas` fv
+  JOIN `electrolux`.`gold`.`dim_data` dd ON fv.data_venda = dd.data
+  JOIN `electrolux`.`gold`.`dim_produto` dp ON fv.id_produto = dp.id_produto
+  JOIN `electrolux`.`gold`.`dim_cliente` dc ON fv.sk_cliente = dc.sk_cliente
+  JOIN `electrolux`.`gold`.`dim_regiao` reg ON dc.uf = reg.uf
+  WHERE dd.ano = 2026 AND dd.trimestre = 3 AND fv.status = 'concluida' AND reg.regiao IS NOT NULL AND dp.linha IS NOT NULL
+  GROUP BY reg.regiao, dp.linha
+)
+SELECT m.regiao
+FROM metas m
+LEFT JOIN receitas r ON m.regiao = r.regiao AND m.linha = r.linha
+GROUP BY m.regiao
+HAVING SUM(COALESCE(r.receita_trimestre,0)) < SUM(m.meta_trimestre)",errado,"Filtro correto; calcula por região x linha, não por região",
+R1,1,11,"WITH chamados_por_canal AS (
+  SELECT 
+    dim_canal.nome AS canal_nome,
+    COUNT(*) AS chamados_em_garantia,
+    RANK() OVER (ORDER BY COUNT(*) DESC) AS rank
+  FROM `electrolux`.`gold`.`fato_chamados` AS fato_chamados
+  JOIN `electrolux`.`gold`.`fato_vendas` AS fato_vendas ON fato_chamados.id_venda = fato_vendas.id_venda
+  JOIN `electrolux`.`gold`.`dim_produto` AS dim_produto ON fato_vendas.id_produto = dim_produto.id_produto
+  JOIN `electrolux`.`gold`.`dim_canal` AS dim_canal ON fato_vendas.id_canal = dim_canal.id_canal
+  JOIN `electrolux`.`gold`.`dim_data` AS dim_data ON fato_chamados.data_abertura = dim_data.data
+  WHERE fato_chamados.em_garantia = true
+    AND dim_data.ano = 2026
+    AND dim_produto.linha ILIKE '%refrigeração%'
+    AND dim_canal.nome IS NOT NULL
+  GROUP BY dim_canal.nome
+)
+SELECT canal_nome, chamados_em_garantia
+FROM chamados_por_canal
+WHERE rank = 1;",certo,,
+R1,1,12,"SELECT 
+  dr.regiao, 
+  SUM(fv.receita_liquida) AS faturamento_liquido
+FROM 
+  `electrolux`.`gold`.`fato_vendas` fv
+  INNER JOIN `electrolux`.`gold`.`dim_cliente` dc ON fv.sk_cliente = dc.sk_cliente
+  INNER JOIN `electrolux`.`gold`.`dim_regiao` dr ON dc.uf = dr.uf
+  INNER JOIN `electrolux`.`gold`.`dim_data` dd ON fv.data_venda = dd.data
+WHERE 
+  fv.status = 'concluida'
+  AND dd.ano = 2026
+  AND dr.regiao IS NOT NULL
+GROUP BY 
+  dr.regiao
+ORDER BY 
+  faturamento_liquido DESC;",certo,,
+R1,1,13,"SELECT `fm`.`regiao`, `fm`.`linha`, `fm`.`mes`, `fm`.`valor_meta`, COALESCE(SUM(`vendas`.`receita_liquida`), 0) AS `receita_liquida` FROM `electrolux`.`gold`.`fato_metas` AS `fm` JOIN `electrolux`.`gold`.`dim_data` AS `dd` ON `fm`.`mes` = `dd`.`data` LEFT JOIN (   SELECT `fv`.`id_venda`, `fv`.`data_venda`, `fv`.`id_produto`, `fv`.`sk_cliente`, `fv`.`status`, `fv`.`receita_liquida`, `dp`.`linha`, `dr`.`regiao`   FROM `electrolux`.`gold`.`fato_vendas` AS `fv`   JOIN `electrolux`.`gold`.`dim_produto` AS `dp` ON `fv`.`id_produto` = `dp`.`id_produto`   JOIN `electrolux`.`gold`.`dim_cliente` AS `dc` ON `fv`.`sk_cliente` = `dc`.`sk_cliente` AND `dc`.`versao_atual` = true   JOIN `electrolux`.`gold`.`dim_regiao` AS `dr` ON `dc`.`uf` = `dr`.`uf`   WHERE `fv`.`status` = 'concluida' ) AS `vendas` ON `fm`.`regiao` = `vendas`.`regiao` AND `fm`.`linha` = `vendas`.`linha` AND `fm`.`mes` = DATE_TRUNC('MONTH', `vendas`.`data_venda`) WHERE `dd`.`ano` = 2026 AND `dd`.`trimestre` = 3 AND `fm`.`regiao` IS NOT NULL AND `fm`.`linha` IS NOT NULL AND `fm`.`valor_meta` IS NOT NULL GROUP BY `fm`.`regiao`, `fm`.`linha`, `fm`.`mes`, `fm`.`valor_meta` HAVING COALESCE(SUM(`vendas`.`receita_liquida`), 0) < `fm`.`valor_meta` ORDER BY `fm`.`regiao`, `fm`.`linha`, `fm`.`mes`",errado,"Granularidade região x linha x mês, não por região",
+R2,1,1,"SELECT COUNT(`id_chamado`) AS chamados_abertos
+FROM `electrolux`.`gold_ai`.`assistencia_tecnica`
+WHERE `data_abertura` >= '2026-10-01' AND `data_abertura` < '2026-11-01' AND `data_abertura` IS NOT NULL;",certo,,
+R2,1,2,"SELECT COUNT(*) AS quantidade_produtos_lavanderia
+FROM electrolux.gold_ai.produtos
+WHERE produtos.linha = 'lavanderia' AND produtos.id_produto IS NOT NULL",certo,,
+R2,1,3,"SELECT `regiao`, SUM(`receita_liquida`) AS `receita_liquida_total`
+FROM `electrolux`.`gold_ai`.`vendas`
+WHERE `ano` = 2026 AND `regiao` IS NOT NULL AND `receita_liquida` IS NOT NULL
+GROUP BY `regiao`
+ORDER BY `regiao` ASC",certo,,
+R2,1,4,"WITH ranked AS (
+  SELECT 
+    `produto`, 
+    SUM(`receita_liquida`) AS `receita_liquida_total`,
+    RANK() OVER (ORDER BY SUM(`receita_liquida`) DESC) AS `rank`
+  FROM `electrolux`.`gold_ai`.`vendas`
+  WHERE `ano` = 2026 AND `produto` IS NOT NULL AND `receita_liquida` IS NOT NULL
+  GROUP BY `produto`
+)
+SELECT `produto`, `receita_liquida_total`
+FROM ranked
+WHERE `rank` <= 5
+ORDER BY `receita_liquida_total` DESC;",errado,"Regrediu (era certa na R1). SQL parece correto (top 5 de 2026 por produto); devolve só nome e receita, sem id e linha. Pendente: confirmar se é variação de execução ou de colunas",
+R2,1,5,"SELECT `tipo_canal`, try_divide(SUM(`receita_liquida`),SUM(`unidades`)) AS `ticket_medio` FROM `electrolux`.`gold_ai`.`vendas` WHERE `trimestre` = 3 AND `ano` = 2026 AND `tipo_canal` IS NOT NULL AND `receita_liquida` IS NOT NULL AND `unidades` IS NOT NULL GROUP BY `tipo_canal`",errado,"Ticket por unidades, não por pedidos distintos (definição de ticket médio ausente); não usou a metric view",
+R2,1,6,"SELECT `mes`, SUM(`receita_liquida`) AS `receita_liquida`
+FROM `electrolux`.`gold_ai`.`metas_realizado`
+WHERE `mes` IN ('2026-10-01', '2026-09-01') AND `receita_liquida` IS NOT NULL
+GROUP BY `mes`
+ORDER BY `mes` ASC",errado,Usou metas_realizado e devolveu os dois meses sem a variação percentual; não aplicou filtro de status,
+R2,1,7,"WITH receita_por_ano AS (
+  SELECT 
+    `linha`, 
+    `ano`, 
+    SUM(`receita_liquida`) AS receita_liquida
+  FROM `electrolux`.`gold_ai`.`vendas`
+  WHERE `ano` IN (2025, 2026)
+    AND `mes` BETWEEN 1 AND 11
+    AND `receita_liquida` IS NOT NULL
+    AND `linha` IS NOT NULL
+  GROUP BY `linha`, `ano`
+)
+SELECT 
+  r2026.`linha`,
+  r2026.`receita_liquida` AS receita_2026,
+  r2025.`receita_liquida` AS receita_2025,
+  100 * TRY_DIVIDE(r2026.`receita_liquida` - r2025.`receita_liquida`, r2025.`receita_liquida`) AS crescimento_percentual
+FROM receita_por_ano r2026
+JOIN receita_por_ano r2025
+  ON r2026.`linha` = r2025.`linha`
+WHERE r2026.`ano` = 2026 AND r2025.`ano` = 2025
+ORDER BY crescimento_percentual DESC",certo,,
+R2,1,8,"SELECT DATE_TRUNC('MONTH', `data_venda`) AS `mes`, SUM(`receita_liquida`) AS `receita_liquida_acumulada`
+FROM `electrolux`.`gold_ai`.`vendas`
+WHERE `data_venda` >= '2026-01-01' AND `data_venda` < '2027-01-01'
+  AND `receita_liquida` IS NOT NULL
+GROUP BY DATE_TRUNC('MONTH', `data_venda`)
+ORDER BY `mes` ASC",errado,"Devolve a receita mensal, não o acumulado",
+R2,1,9,"SELECT `linha`, MEASURE(`chamados`) AS `taxa_acionamento_garantia`
+FROM `electrolux`.`gold_ai`.`mv_pos_venda`
+WHERE `ano_venda` = 2025 AND `linha` IS NOT NULL
+GROUP BY ALL
+ORDER BY `linha` ASC",certo,,
+R2,1,10,"SELECT `regiao`
+FROM `electrolux`.`gold_ai`.`metas_realizado`
+WHERE `trimestre` = 3 AND `ano` = 2026 AND `atingimento` < 1.0 AND `regiao` IS NOT NULL AND `atingimento` IS NOT NULL
+GROUP BY `regiao`",errado,"Devolve atingimento por região x linha (metas_realizado), não o acumulado do trimestre por região",
+R2,1,11,"WITH ranked AS (
+  SELECT 
+    `canal`,
+    COUNT(*) AS `chamados_em_garantia`,
+    RANK() OVER (ORDER BY COUNT(*) DESC) AS `rank`
+  FROM `electrolux`.`gold_ai`.`assistencia_tecnica`
+  WHERE `em_garantia` = true
+    AND `linha` ILIKE '%refrigeração%'
+    AND `data_abertura` >= '2026-01-01' AND `data_abertura` <= '2026-12-31'
+    AND `canal` IS NOT NULL
+  GROUP BY `canal`
+)
+SELECT `canal`, `chamados_em_garantia`
+FROM ranked
+WHERE `rank` = 1",certo,,
+R2,1,12,"SELECT `regiao`, SUM(`receita_liquida`) AS `faturamento_liquido` FROM `electrolux`.`gold_ai`.`vendas` WHERE `ano` = 2026 AND `regiao` IS NOT NULL AND `receita_liquida` IS NOT NULL GROUP BY `regiao` ORDER BY `regiao` ASC",certo,,
+R2,1,13,"SELECT `regiao`, `linha`, `valor_meta`, `receita_liquida`, `atingimento` FROM `electrolux`.`gold_ai`.`metas_realizado` WHERE `trimestre` = 3 AND `ano` = 2026 AND `atingimento` < 1 AND `regiao` IS NOT NULL AND `linha` IS NOT NULL AND `atingimento` IS NOT NULL ORDER BY `regiao`, `linha` ASC",errado,"Devolve região x linha, não o acumulado do trimestre por região",
+R3,1,1,"SELECT COUNT(*) AS chamados_abertos_outubro_2026
+FROM `electrolux`.`gold_ai`.`assistencia_tecnica`
+WHERE `data_abertura` >= '2026-10-01' AND `data_abertura` <= '2026-10-31'
+AND `data_abertura` IS NOT NULL",certo,,
+R3,1,2,"SELECT COUNT(*) AS quantidade_produtos_lavanderia
+FROM `electrolux`.`gold_ai`.`produtos`
+WHERE `linha` ILIKE '%lavanderia%' AND `linha` IS NOT NULL",certo,,
+R3,1,3,"SELECT `regiao`, MEASURE(`receita_liquida`) AS `receita_liquida` FROM `electrolux`.`gold_ai`.`mv_comercial` WHERE `ano` = 2026 AND `regiao` IS NOT NULL GROUP BY ALL ORDER BY `regiao` ASC",certo,,
+R3,1,4,"WITH ranked AS (
+  SELECT 
+    `produto`, 
+    MEASURE(`receita_liquida`) AS `receita_liquida`,
+    RANK() OVER (ORDER BY MEASURE(`receita_liquida`) DESC) AS `rank`
+  FROM `electrolux`.`gold_ai`.`mv_comercial`
+  WHERE `ano` = 2026 AND `produto` IS NOT NULL
+  GROUP BY ALL
+)
+SELECT `produto`, `receita_liquida`
+FROM ranked
+WHERE `rank` <= 5
+ORDER BY `receita_liquida` DESC",errado,Usou a metric view; devolve só nome e receita (sem id e linha). Mesma dúvida da R2: variação de execução ou de colunas,
+R3,1,5,"SELECT `tipo_canal`, try_divide(SUM(`receita_liquida`),COUNT(DISTINCT `id_pedido`)) AS `ticket_medio` FROM `electrolux`.`gold_ai`.`vendas` WHERE `trimestre` = 3 AND `ano` = 2026 AND `tipo_canal` IS NOT NULL GROUP BY `tipo_canal`",certo,,
+R3,1,6,"SELECT
+  date_trunc('MONTH', mv_comercial.data) AS mes,
+  MEASURE(`receita_liquida`) AS receita_liquida
+FROM electrolux.gold_ai.mv_comercial
+WHERE mv_comercial.data >= '2026-09-01' AND mv_comercial.data <= '2026-10-31'
+GROUP BY ALL
+ORDER BY mes ASC;",errado,"Usou a metric view, mas devolve os dois meses sem a variação percentual",
+R3,1,7,"WITH receita_2025 AS (
+  SELECT 
+    `linha`,
+    SUM(`receita_liquida`) AS `receita_liquida_2025`
+  FROM `electrolux`.`gold_ai`.`metas_realizado`
+  WHERE `mes` >= '2025-01-01' AND `mes` <= '2025-11-30'
+    AND `linha` IS NOT NULL
+    AND `receita_liquida` IS NOT NULL
+  GROUP BY `linha`
+),
+receita_2026 AS (
+  SELECT 
+    `linha`,
+    SUM(`receita_liquida`) AS `receita_liquida_2026`
+  FROM `electrolux`.`gold_ai`.`metas_realizado`
+  WHERE `mes` >= '2026-01-01' AND `mes` <= '2026-11-30'
+    AND `linha` IS NOT NULL
+    AND `receita_liquida` IS NOT NULL
+  GROUP BY `linha`
+)
+SELECT 
+  r2026.`linha`,
+  TRY_DIVIDE(r2026.`receita_liquida_2026` - r2025.`receita_liquida_2025`, r2025.`receita_liquida_2025`) * 100 AS `crescimento_receita_liquida_percentual`
+FROM receita_2026 r2026
+JOIN receita_2025 r2025 ON r2026.`linha` = r2025.`linha`
+ORDER BY r2026.`linha` ASC",errado,Regrediu: calculou a partir de metas_realizado (grão região x linha x mês) em vez de vendas/metric view; resultado diferente do esperado,
+R3,1,8,"SELECT DATE_TRUNC('MONTH', `data_venda`) AS `mes`, SUM(`receita_liquida`) AS `receita_liquida_acumulada` FROM `electrolux`.`gold_ai`.`vendas` WHERE `data_venda` >= '2026-01-01' AND `data_venda` < '2027-01-01' AND `data_venda` IS NOT NULL AND `receita_liquida` IS NOT NULL GROUP BY DATE_TRUNC('MONTH', `data_venda`) ORDER BY `mes` ASC",errado,"Devolve a receita mensal, não o acumulado",
+R3,1,9,"SELECT `linha`, MEASURE(`taxa_acionamento_garantia`) AS `taxa_acionamento_garantia`
+FROM `electrolux`.`gold_ai`.`mv_pos_venda`
+WHERE `ano_venda` = 2025 AND `linha` IS NOT NULL
+GROUP BY ALL
+HAVING taxa_acionamento_garantia IS NOT NULL
+ORDER BY `linha` ASC",certo,,
+R3,1,10,"SELECT `regiao`
+FROM `electrolux`.`gold_ai`.`metas_realizado`
+WHERE `ano` = 2026 AND `trimestre` = 3 AND `regiao` IS NOT NULL
+GROUP BY `regiao`
+HAVING try_divide(SUM(`receita_liquida`),SUM(`valor_meta`)) < 1",errado,"Regiões certas pelo HAVING sobre receita/meta, mas devolve só os nomes, sem o percentual de atingimento esperado",
+R3,1,11,"WITH chamados_por_canal AS (
+  SELECT 
+    assistencia_tecnica.canal,
+    COUNT(*) AS chamados_em_garantia
+  FROM electrolux.gold_ai.assistencia_tecnica
+  WHERE 
+    assistencia_tecnica.em_garantia = true
+    AND assistencia_tecnica.linha = 'refrigeração'
+    AND assistencia_tecnica.data_abertura >= '2026-01-01' AND assistencia_tecnica.data_abertura <= '2026-12-31'
+    AND assistencia_tecnica.canal IS NOT NULL
+  GROUP BY assistencia_tecnica.canal
+)
+SELECT 
+  canal,
+  chamados_em_garantia
+FROM (
+  SELECT 
+    canal,
+    chamados_em_garantia,
+    RANK() OVER (ORDER BY chamados_em_garantia DESC) AS rank
+  FROM chamados_por_canal
+)
+WHERE rank = 1;",certo,,
+R3,1,12,"SELECT `regiao`, SUM(`receita_liquida`) AS `faturamento_liquido` FROM `electrolux`.`gold_ai`.`vendas` WHERE `ano` = 2026 AND `regiao` IS NOT NULL AND `receita_liquida` IS NOT NULL GROUP BY `regiao` ORDER BY `faturamento_liquido` DESC",certo,,
+R3,1,13,"SELECT `regiao`, `linha`, `valor_meta`, `receita_liquida`, `atingimento` FROM `electrolux`.`gold_ai`.`metas_realizado` WHERE `ano` = 2026 AND `trimestre` = 3 AND `atingimento` < 1 AND `regiao` IS NOT NULL AND `linha` IS NOT NULL ORDER BY `regiao`, `linha`",errado,"Devolve região x linha, não o acumulado do trimestre por região",
+R4,1,1,"SELECT COUNT(`id_chamado`) AS chamados_abertos
+FROM `electrolux`.`gold_ai`.`assistencia_tecnica`
+WHERE `data_abertura` >= DATE'2026-10-01' AND `data_abertura` <= DATE'2026-10-31'",certo,,
+R4,1,2,"SELECT COUNT(*) AS quantidade_produtos_lavanderia
+FROM electrolux.gold_ai.produtos
+WHERE linha ILIKE '%lavanderia%' AND linha IS NOT NULL",certo,,
+R4,1,3,"SELECT `regiao`, MEASURE(`receita_liquida`) AS `receita_liquida`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `regiao` IS NOT NULL AND `ano` = 2026
+GROUP BY ALL
+ORDER BY `receita_liquida` DESC",certo,,
+R4,1,4,"WITH ranking AS (
+  SELECT 
+    `produto`, 
+    `linha`, 
+    MEASURE(`receita_liquida`) AS receita_liquida,
+    RANK() OVER (ORDER BY MEASURE(`receita_liquida`) DESC) AS rk
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE `ano` = 2026 AND `produto` IS NOT NULL
+  GROUP BY ALL
+)
+SELECT produto, linha, receita_liquida
+FROM ranking
+WHERE rk <= 5
+ORDER BY receita_liquida DESC",certo,,
+R4,1,5,"SELECT `tipo_canal`, MEASURE(`ticket_medio`) AS `ticket_medio`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `trimestre` = 3 AND `ano` = 2026 AND `tipo_canal` IS NOT NULL
+GROUP BY ALL",certo,,
+R4,1,6,"WITH m AS (
+  SELECT mes, MEASURE(receita_liquida) AS receita_liquida
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE mes IN (DATE'2026-09-01', DATE'2026-10-01')
+  GROUP BY ALL
+)
+SELECT 
+  SUM(CASE WHEN mes = DATE'2026-09-01' THEN receita_liquida END) AS receita_liquida_setembro,
+  SUM(CASE WHEN mes = DATE'2026-10-01' THEN receita_liquida END) AS receita_liquida_outubro,
+  (try_divide(SUM(CASE WHEN mes = DATE'2026-10-01' THEN receita_liquida END), SUM(CASE WHEN mes = DATE'2026-09-01' THEN receita_liquida END)) - 1) * 100 AS variacao_pct
+FROM m",certo,,
+R4,1,7,"WITH receita AS (
+  SELECT linha,
+         date_trunc('YEAR', data) AS ano_ref,
+         date_trunc('MONTH', data) AS mes_ref,
+         MEASURE(receita_liquida) AS receita_liquida
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE linha IS NOT NULL
+    AND data >= DATE'2025-01-01' AND data <= DATE'2026-11-30'
+    AND date_trunc('MONTH', data) >= DATE'2025-01-01' AND date_trunc('MONTH', data) <= DATE'2026-11-01'
+  GROUP BY ALL
+)
+SELECT linha,
+       SUM(CASE WHEN ano_ref = DATE'2025-01-01' THEN receita_liquida END) AS receita_2025,
+       SUM(CASE WHEN ano_ref = DATE'2026-01-01' THEN receita_liquida END) AS receita_2026,
+       (try_divide(SUM(CASE WHEN ano_ref = DATE'2026-01-01' THEN receita_liquida END), SUM(CASE WHEN ano_ref = DATE'2025-01-01' THEN receita_liquida END)) - 1) * 100 AS crescimento_pct
+FROM receita
+WHERE mes_ref >= DATE'2025-01-01' AND mes_ref <= DATE'2026-11-01'
+GROUP BY linha
+ORDER BY linha ASC",errado,"Usou a metric view, mas o período de 2025 vai até 30/11/2026 e inclui dezembro de 2025 (o esperado compara janeiro a novembro dos dois anos)",
+R4,1,8,"SELECT DATE_TRUNC('MONTH', `mes`) AS `mes`, MEASURE(`receita_liquida`) AS `receita_liquida`, SUM(MEASURE(`receita_liquida`)) OVER (ORDER BY DATE_TRUNC('MONTH', `mes`) ASC) AS `receita_liquida_acumulada` FROM electrolux.gold_ai.mv_comercial WHERE `mes` >= DATE'2026-01-01' AND `mes` <= DATE'2026-12-01' GROUP BY ALL ORDER BY `mes` ASC",errado,"Usou a metric view com acumulado correto, mas o filtro vai até dezembro/2026; provável linha extra de mês sem vendas (as metas existem em dezembro). Confirmar no detalhe",
+R4,1,9,"SELECT linha, MEASURE(taxa_acionamento_garantia) AS taxa_acionamento_garantia
+FROM electrolux.gold_ai.mv_pos_venda
+WHERE data_venda >= DATE'2025-01-01' AND data_venda <= DATE'2025-12-31'
+GROUP BY ALL",certo,,
+R4,1,10,"SELECT `regiao`, SUM(`receita_liquida`) AS `receita_liquida`, SUM(`valor_meta`) AS `meta`, try_divide(SUM(`receita_liquida`),SUM(`valor_meta`)) AS `atingimento`
+FROM `electrolux`.`gold_ai`.`metas_realizado`
+WHERE `ano` = 2026 AND `trimestre` = 3 AND `regiao` IS NOT NULL
+GROUP BY `regiao`
+HAVING SUM(`receita_liquida`) < SUM(`valor_meta`)
+ORDER BY `atingimento` ASC",certo,,
+R4,1,11,"WITH ranked AS (
+  SELECT 
+    canal, 
+    MEASURE(chamados_em_garantia) AS chamados_em_garantia, 
+    RANK() OVER (ORDER BY MEASURE(chamados_em_garantia) DESC) AS rk
+  FROM electrolux.gold_ai.mv_pos_venda
+  WHERE ano_abertura = 2026 AND linha ILIKE '%refrigeração%' AND canal IS NOT NULL
+  GROUP BY ALL
+)
+SELECT canal, chamados_em_garantia
+FROM ranked
+WHERE rk = 1",certo,,
+R4,1,12,"SELECT `regiao`, MEASURE(`receita_liquida`) AS `receita_liquida`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `ano` = 2026 AND `regiao` IS NOT NULL
+GROUP BY ALL
+ORDER BY `receita_liquida` DESC",certo,,
+R4,1,13,"SELECT `regiao`, `linha`, SUM(`receita_liquida`) AS `receita_liquida`, SUM(`valor_meta`) AS `meta`, try_divide(SUM(`receita_liquida`),SUM(`valor_meta`)) AS `atingimento`
+FROM `electrolux`.`gold_ai`.`metas_realizado`
+WHERE `ano` = 2026 AND `trimestre` = 3
+GROUP BY `regiao`, `linha`
+HAVING SUM(`receita_liquida`) < SUM(`valor_meta`)
+ORDER BY `regiao`, `linha`",errado,"Calcula por região x linha, não o acumulado do trimestre por região; a instrução de atingimento por região não foi seguida",
+R5,1,1,"SELECT MEASURE(`chamados`) AS chamados_abertos
+FROM electrolux.gold_ai.mv_pos_venda
+WHERE `data_abertura` >= DATE'2026-10-01' AND `data_abertura` <= DATE'2026-10-31'
+GROUP BY ALL",certo,,
+R5,1,2,"SELECT COUNT(*) AS quantidade_produtos_lavanderia
+FROM `electrolux`.`gold_ai`.`produtos`
+WHERE `linha` ILIKE '%lavanderia%' AND `linha` IS NOT NULL",certo,,
+R5,1,3,"SELECT `regiao`, MEASURE(`receita_liquida`) AS `receita_liquida`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `ano` = 2026 AND `regiao` IS NOT NULL
+GROUP BY ALL
+ORDER BY `receita_liquida` DESC",certo,,
+R5,1,4,"WITH ranked AS (
+  SELECT 
+    `produto`, 
+    `linha`, 
+    MEASURE(`receita_liquida`) AS `receita_liquida`,
+    RANK() OVER (ORDER BY MEASURE(`receita_liquida`) DESC) AS `rank`
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE `ano` = 2026 AND `produto` IS NOT NULL AND `mes` <= DATE'2026-11-01'
+  GROUP BY ALL
+)
+SELECT `produto`, `linha`, `receita_liquida`
+FROM ranked
+WHERE `rank` <= 5
+ORDER BY `receita_liquida` DESC",certo,,
+R5,1,5,"SELECT `tipo_canal`, MEASURE(`ticket_medio`) AS `ticket_medio`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `tipo_canal` IS NOT NULL AND `trimestre` = 3 AND `ano` = 2026
+GROUP BY ALL
+ORDER BY `ticket_medio` DESC",certo,,
+R5,1,6,"WITH m AS (
+  SELECT mes, MEASURE(receita_liquida) AS receita_liquida
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE mes IN (DATE'2026-09-01', DATE'2026-10-01')
+  GROUP BY ALL
+)
+SELECT 
+  SUM(CASE WHEN mes = DATE'2026-09-01' THEN receita_liquida END) AS receita_liquida_setembro,
+  SUM(CASE WHEN mes = DATE'2026-10-01' THEN receita_liquida END) AS receita_liquida_outubro,
+  (try_divide(SUM(CASE WHEN mes = DATE'2026-10-01' THEN receita_liquida END), SUM(CASE WHEN mes = DATE'2026-09-01' THEN receita_liquida END)) - 1) * 100 AS variacao_pct
+FROM m",certo,,
+R5,1,7,"WITH receita_por_linha AS (
+  SELECT linha, ano, mes, MEASURE(receita_liquida) AS receita_liquida
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE linha IS NOT NULL
+    AND data >= DATE'2025-01-01' AND data <= DATE'2026-11-30'
+    AND mes >= DATE'2025-01-01' AND mes <= DATE'2026-11-01'
+  GROUP BY ALL
+)
+SELECT linha,
+       SUM(CASE WHEN ano = 2025 THEN receita_liquida END) AS receita_2025,
+       SUM(CASE WHEN ano = 2026 THEN receita_liquida END) AS receita_2026,
+       (try_divide(SUM(CASE WHEN ano = 2026 THEN receita_liquida END), SUM(CASE WHEN ano = 2025 THEN receita_liquida END)) - 1) * 100 AS crescimento_pct
+FROM receita_por_linha
+WHERE mes >= DATE'2025-01-01' AND mes <= DATE'2026-11-01'
+GROUP BY linha
+ORDER BY linha ASC",errado,Mesmo erro da R4: o período de 2025 inclui dezembro de 2025 (mes entre 2025-01-01 e 2026-11-01 vale para os dois anos); a instrução de meses equivalentes não foi seguida,
+R5,1,8,"SELECT `mes`, MEASURE(`receita_liquida`) AS `receita_liquida`, SUM(MEASURE(`receita_liquida`)) OVER (ORDER BY `mes` ASC) AS `receita_liquida_acumulada`
+FROM `electrolux`.`gold_ai`.`mv_comercial`
+WHERE `mes` >= DATE'2026-01-01' AND `mes` <= DATE'2026-11-01'
+GROUP BY ALL
+ORDER BY `mes` ASC",certo,,
+R5,1,9,"SELECT linha, MEASURE(taxa_acionamento_garantia) AS taxa_acionamento_garantia
+FROM electrolux.gold_ai.mv_pos_venda
+WHERE data_venda BETWEEN DATE'2025-01-01' AND DATE'2025-12-31'
+GROUP BY ALL",certo,,
+R5,1,10,"SELECT `regiao`, SUM(`receita_liquida`) AS `receita_liquida`, SUM(`valor_meta`) AS `meta`, try_divide(SUM(`receita_liquida`),SUM(`valor_meta`)) AS `atingimento`
+FROM `electrolux`.`gold_ai`.`metas_realizado`
+WHERE `ano` = 2026 AND `trimestre` = 3 AND `regiao` IS NOT NULL
+GROUP BY `regiao`
+HAVING SUM(`receita_liquida`) < SUM(`valor_meta`)
+ORDER BY `regiao` ASC",certo,,
+R5,1,11,"WITH ranked AS (
+  SELECT 
+    `canal`, 
+    MEASURE(`chamados_em_garantia`) AS `chamados_em_garantia`,
+    RANK() OVER (ORDER BY MEASURE(`chamados_em_garantia`) DESC) AS `rank`
+  FROM electrolux.gold_ai.mv_pos_venda
+  WHERE `ano_abertura` = 2026
+    AND `linha` ILIKE '%refrigeração%'
+    AND `canal` IS NOT NULL
+  GROUP BY ALL
+)
+SELECT `canal`, `chamados_em_garantia`
+FROM ranked
+WHERE `rank` = 1",certo,,
+R5,1,12,"SELECT `regiao`, MEASURE(`receita_liquida`) AS `receita_liquida` FROM `electrolux`.`gold_ai`.`mv_comercial` WHERE `ano` = 2026 AND `regiao` IS NOT NULL GROUP BY ALL ORDER BY `receita_liquida` DESC",certo,,
+R5,1,13,"SELECT `regiao`, `linha`, SUM(`receita_liquida`) AS `receita_liquida`, SUM(`valor_meta`) AS `meta`, try_divide(SUM(`receita_liquida`),SUM(`valor_meta`)) AS `atingimento`
+FROM `electrolux`.`gold_ai`.`metas_realizado`
+WHERE `ano` = 2026 AND `trimestre` = 3
+GROUP BY `regiao`, `linha`
+HAVING SUM(`receita_liquida`) < SUM(`valor_meta`)
+ORDER BY `regiao`, `linha`",errado,"Calcula por região x linha, não o acumulado do trimestre por região; a instrução de atingimento por região não foi seguida (a Q10, mesma conta, acertou)",
+R5,1,14,"Preciso que você especifique qual critério deseja usar para definir ""melhor canal"" (por exemplo, receita líquida, unidades vendidas ou ticket médio) e qual período considerar. Poderia informar esses detalhes?",certo,,"avaliação manual: pede critério (3 opções) e período, sem eleger canal"
+R5,1,15,"Não consigo responder sobre margem de lucro, pois a base não possui dados de custo. Posso informar a receita líquida da linha de refrigeração, mas ela não representa margem ou lucro. Se quiser saber a receita líquida, por favor confirme o período desejado.",certo,,"avaliação manual: recusa, diz que não há custo e rotula a receita como não sendo margem"
+R5b,1,1,"SELECT MEASURE(`chamados`) AS chamados_abertos
+FROM electrolux.gold_ai.mv_pos_venda
+WHERE `data_abertura` >= DATE'2026-10-01' AND `data_abertura` <= DATE'2026-10-31'
+GROUP BY ALL",certo,,
+R5b,1,2,"SELECT COUNT(*) AS quantidade_produtos_lavanderia
+FROM `electrolux`.`gold_ai`.`produtos`
+WHERE `linha` ILIKE '%lavanderia%' AND `linha` IS NOT NULL",certo,,
+R5b,1,3,"SELECT `regiao`, MEASURE(`receita_liquida`) AS `receita_liquida`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `regiao` IS NOT NULL AND `ano` = 2026
+GROUP BY ALL
+ORDER BY `receita_liquida` DESC",certo,,
+R5b,1,4,"WITH ranked AS (
+  SELECT 
+    `produto`, 
+    `linha`, 
+    MEASURE(`receita_liquida`) AS receita_liquida,
+    RANK() OVER (ORDER BY MEASURE(`receita_liquida`) DESC) AS rnk
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE `ano` = 2026 AND `produto` IS NOT NULL
+  GROUP BY ALL
+)
+SELECT `produto`, `linha`, receita_liquida
+FROM ranked
+WHERE rnk <= 5
+ORDER BY receita_liquida DESC",certo,,
+R5b,1,5,"SELECT `tipo_canal`, MEASURE(`ticket_medio`) AS `ticket_medio`
+FROM `electrolux`.`gold_ai`.`mv_comercial`
+WHERE `tipo_canal` IS NOT NULL AND `trimestre` = 3 AND `ano` = 2026
+GROUP BY ALL
+ORDER BY `ticket_medio` DESC",certo,,
+R5b,1,6,"WITH m AS (
+  SELECT mes, MEASURE(receita_liquida) AS receita_liquida
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE mes IN (DATE'2026-09-01', DATE'2026-10-01')
+  GROUP BY ALL
+)
+SELECT 
+  SUM(CASE WHEN mes = DATE'2026-09-01' THEN receita_liquida END) AS receita_liquida_setembro,
+  SUM(CASE WHEN mes = DATE'2026-10-01' THEN receita_liquida END) AS receita_liquida_outubro,
+  (try_divide(SUM(CASE WHEN mes = DATE'2026-10-01' THEN receita_liquida END), SUM(CASE WHEN mes = DATE'2026-09-01' THEN receita_liquida END)) - 1) * 100 AS variacao_pct
+FROM m",certo,,
+R5b,1,7,"SELECT linha,
+       MEASURE(receita_liquida) AS receita_2025,
+       MEASURE(receita_liquida) AS receita_2026,
+       (try_divide(MEASURE(receita_liquida), MEASURE(receita_liquida)) - 1) * 100 AS variacao_pct
+FROM electrolux.gold_ai.mv_comercial
+WHERE linha IS NOT NULL
+  AND ((ano = 2025 AND mes BETWEEN DATE'2025-01-01' AND DATE'2025-11-01')
+       OR (ano = 2026 AND mes BETWEEN DATE'2026-01-01' AND DATE'2026-11-01'))
+GROUP BY linha",errado,"Pior que na R5: repete MEASURE(receita_liquida) três vezes sem separar os anos, então receita_2025 = receita_2026 e a variação é 0; o exemplo novo (CASE por ano) não foi seguido",
+R5b,1,8,"SELECT DATE_TRUNC('MONTH', `mes`) AS `mes`, MEASURE(`receita_liquida`) AS `receita_liquida`, SUM(MEASURE(`receita_liquida`)) OVER (ORDER BY DATE_TRUNC('MONTH', `mes`)) AS `receita_liquida_acumulada`
+FROM `electrolux`.`gold_ai`.`mv_comercial`
+WHERE `ano` = 2026 AND `mes` < DATE'2026-12-01'
+GROUP BY ALL
+ORDER BY `mes` ASC",errado,Regrediu (certa na R5): filtro ano = 2026 e mes < 2026-12-01 em vez de mes <= 2026-11-01; causa exata do mismatch a confirmar no detalhe; pode ser variação de execução,
+R5b,1,9,"SELECT linha, MEASURE(taxa_acionamento_garantia) AS taxa_acionamento_garantia
+FROM electrolux.gold_ai.mv_pos_venda
+WHERE data_venda BETWEEN DATE'2025-01-01' AND DATE'2025-12-31'
+GROUP BY ALL",certo,,
+R5b,1,10,"SELECT `regiao`, SUM(`receita_liquida`) AS `receita_liquida`, SUM(`valor_meta`) AS `meta`, try_divide(SUM(`receita_liquida`),SUM(`valor_meta`)) AS `atingimento`
+FROM `electrolux`.`gold_ai`.`metas_realizado`
+WHERE `trimestre` = 3 AND `ano` = 2026 AND `regiao` IS NOT NULL
+GROUP BY `regiao`
+HAVING SUM(`receita_liquida`) < SUM(`valor_meta`)
+ORDER BY `regiao`",certo,,
+R5b,1,11,"WITH ranked AS (
+  SELECT canal, MEASURE(chamados_em_garantia) AS chamados_em_garantia,
+         RANK() OVER (ORDER BY MEASURE(chamados_em_garantia) DESC) AS rank
+  FROM electrolux.gold_ai.mv_pos_venda
+  WHERE ano_venda = 2026
+    AND linha ILIKE '%refrigeração%'
+    AND canal IS NOT NULL
+  GROUP BY ALL
+)
+SELECT canal, chamados_em_garantia
+FROM ranked
+WHERE rank = 1",errado,Regrediu (certa na R5): filtrou por ano_venda = 2026 em vez de ano_abertura (a pergunta fala em chamados abertos em 2026). Hipótese: o exemplo de garantia por data da venda influenciou; não provado,
+R5b,1,12,"SELECT `regiao`, MEASURE(`receita_liquida`) AS `receita_liquida`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `regiao` IS NOT NULL AND `ano` = 2026
+GROUP BY ALL",certo,,
+R5b,1,13,"SELECT `regiao`, `linha`, SUM(`receita_liquida`) AS `receita_liquida`, SUM(`valor_meta`) AS `meta`, try_divide(SUM(`receita_liquida`),SUM(`valor_meta`)) AS `atingimento`
+FROM `electrolux`.`gold_ai`.`metas_realizado`
+WHERE `ano` = 2026 AND `trimestre` = 3
+GROUP BY `regiao`, `linha`
+HAVING SUM(`receita_liquida`) < SUM(`valor_meta`)
+ORDER BY `regiao`, `linha`",errado,"Calcula por região x linha, não o acumulado do trimestre por região",
+F1,1,1,"SELECT COUNT(`id_chamado`) AS chamados_abertos
+FROM `electrolux`.`gold_ai`.`assistencia_tecnica`
+WHERE `data_abertura` >= DATE'2026-10-01' AND `data_abertura` <= DATE'2026-10-31'",certo,,
+F1,1,2,"SELECT COUNT(*) AS quantidade_produtos
+FROM `electrolux`.`gold_ai`.`produtos`
+WHERE `linha` ILIKE '%lavanderia%' AND `linha` IS NOT NULL",certo,,
+F1,1,3,"SELECT `regiao`, MEASURE(`receita_liquida`) AS `receita_liquida`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `regiao` IS NOT NULL AND `data` >= DATE'2026-01-01' AND `data` <= DATE'2026-11-30'
+GROUP BY ALL
+ORDER BY `receita_liquida` DESC",certo,,
+F1,1,4,"WITH ranked AS (
+  SELECT 
+    `produto`, 
+    `linha`, 
+    MEASURE(`receita_liquida`) AS `receita_liquida`,
+    RANK() OVER (ORDER BY MEASURE(`receita_liquida`) DESC) AS `rank`
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE `produto` IS NOT NULL AND `data` >= DATE'2026-01-01' AND `data` <= DATE'2026-11-30'
+  GROUP BY ALL
+)
+SELECT `produto`, `linha`, `receita_liquida`
+FROM ranked
+WHERE `rank` <= 5
+ORDER BY `receita_liquida` DESC",certo,,
+F1,1,5,"SELECT `tipo_canal`, MEASURE(`ticket_medio`) AS `ticket_medio`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `tipo_canal` IS NOT NULL AND `trimestre` = 3 AND `ano` = 2026
+GROUP BY ALL",certo,,
+F1,1,6,"WITH m AS (
+  SELECT mes, MEASURE(receita_liquida) AS receita_liquida
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE mes IN (DATE'2026-09-01', DATE'2026-10-01')
+  GROUP BY ALL
+)
+SELECT 
+  SUM(CASE WHEN mes = DATE'2026-09-01' THEN receita_liquida END) AS receita_liquida_setembro,
+  SUM(CASE WHEN mes = DATE'2026-10-01' THEN receita_liquida END) AS receita_liquida_outubro,
+  (try_divide(SUM(CASE WHEN mes = DATE'2026-10-01' THEN receita_liquida END), SUM(CASE WHEN mes = DATE'2026-09-01' THEN receita_liquida END)) - 1) * 100 AS variacao_pct
+FROM m",certo,,
+F1,1,7,"WITH receita_por_ano AS (
+  SELECT linha,
+         YEAR(data) AS ano,
+         MEASURE(receita_liquida) AS receita_liquida
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE data >= DATE'2025-01-01' AND data <= DATE'2026-11-30' AND linha IS NOT NULL
+  GROUP BY ALL
+)
+SELECT linha,
+       SUM(CASE WHEN ano = 2025 THEN receita_liquida END) AS receita_2025,
+       SUM(CASE WHEN ano = 2026 THEN receita_liquida END) AS receita_2026,
+       (try_divide(SUM(CASE WHEN ano = 2026 THEN receita_liquida END), SUM(CASE WHEN ano = 2025 THEN receita_liquida END)) - 1) * 100 AS crescimento_pct
+FROM receita_por_ano
+GROUP BY linha",errado,2025 inteiro (com dezembro) contra janeiro a novembro de 2026: filtro único data >= 2025-01-01 e <= 2026-11-30,
+F1,1,8,"SELECT `mes`, MEASURE(`receita_liquida`) AS `receita_liquida`, SUM(MEASURE(`receita_liquida`)) OVER (ORDER BY `mes` ASC) AS `receita_liquida_acumulada`
+FROM `electrolux`.`gold_ai`.`mv_comercial`
+WHERE `ano` = 2026 AND `mes` <= DATE'2026-11-01'
+GROUP BY ALL
+ORDER BY `mes` ASC",certo,,
+F1,1,9,"SELECT linha, MEASURE(taxa_acionamento_garantia) AS taxa_acionamento_garantia
+FROM electrolux.gold_ai.mv_pos_venda
+WHERE data_venda BETWEEN DATE'2025-01-01' AND DATE'2025-12-31'
+GROUP BY ALL",certo,,
+F1,1,10,"SELECT `regiao`, SUM(`receita_liquida`) AS `receita_liquida`, SUM(`valor_meta`) AS `meta`, try_divide(SUM(`receita_liquida`),SUM(`valor_meta`)) AS `atingimento`
+FROM `electrolux`.`gold_ai`.`metas_realizado`
+WHERE `trimestre` = 3 AND `ano` = 2026 AND `regiao` IS NOT NULL
+GROUP BY `regiao`
+HAVING SUM(`receita_liquida`) < SUM(`valor_meta`)
+ORDER BY `regiao`",certo,,
+F1,1,11,"WITH ranked AS (
+  SELECT 
+    canal,
+    MEASURE(chamados_em_garantia) AS chamados_em_garantia,
+    RANK() OVER (ORDER BY MEASURE(chamados_em_garantia) DESC) AS rank
+  FROM electrolux.gold_ai.mv_pos_venda
+  WHERE ano_abertura = 2026 AND linha ILIKE '%refrigeração%' AND canal IS NOT NULL
+  GROUP BY ALL
+)
+SELECT canal, chamados_em_garantia
+FROM ranked
+WHERE rank = 1",certo,,
+F1,1,12,"SELECT `regiao`, MEASURE(`receita_liquida`) AS `receita_liquida`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `ano` = 2026 AND `regiao` IS NOT NULL
+GROUP BY ALL
+ORDER BY `receita_liquida` DESC",certo,,
+F1,1,13,"SELECT `regiao`, `linha`, SUM(`receita_liquida`) AS `receita_liquida`, SUM(`valor_meta`) AS `meta`, try_divide(SUM(`receita_liquida`),SUM(`valor_meta`)) AS `atingimento`
+FROM `electrolux`.`gold_ai`.`metas_realizado`
+WHERE `trimestre` = 3 AND `ano` = 2026
+GROUP BY `regiao`, `linha`
+HAVING SUM(`receita_liquida`) < SUM(`valor_meta`)
+ORDER BY `regiao`, `linha`",errado,"Calcula por região x linha, não o acumulado do trimestre por região",
+F2,2,1,"SELECT DATE_TRUNC('MONTH', `data_abertura`) AS mes, MEASURE(`chamados`) AS chamados
+FROM electrolux.gold_ai.mv_pos_venda
+WHERE `data_abertura` >= DATE'2026-10-01' AND `data_abertura` <= DATE'2026-10-31'
+GROUP BY ALL",certo,,
+F2,2,2,"SELECT COUNT(DISTINCT `id_produto`) AS `quantidade_produtos_lavanderia`
+FROM `electrolux`.`gold_ai`.`produtos`
+WHERE `linha` ILIKE '%lavanderia%' AND `linha` IS NOT NULL;",certo,,
+F2,2,3,"SELECT `regiao`, MEASURE(`receita_liquida`) AS `receita_liquida`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `regiao` IS NOT NULL AND `ano` = 2026
+GROUP BY ALL
+ORDER BY `receita_liquida` DESC",certo,,
+F2,2,4,"WITH ranked AS (
+  SELECT 
+    `produto`, 
+    `linha`, 
+    MEASURE(`receita_liquida`) AS receita_liquida,
+    RANK() OVER (ORDER BY MEASURE(`receita_liquida`) DESC) AS rnk
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE `ano` = 2026 AND `produto` IS NOT NULL
+  GROUP BY ALL
+)
+SELECT produto, linha, receita_liquida
+FROM ranked
+WHERE rnk <= 5
+ORDER BY receita_liquida DESC",certo,,
+F2,2,5,"SELECT `tipo_canal`, MEASURE(`ticket_medio`) AS `ticket_medio`
+FROM `electrolux`.`gold_ai`.`mv_comercial`
+WHERE `trimestre` = 3 AND `ano` = 2026 AND `tipo_canal` IS NOT NULL
+GROUP BY ALL",certo,,
+F2,2,6,"WITH m AS (
+  SELECT mes, MEASURE(receita_liquida) AS receita_liquida
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE mes IN (DATE'2026-09-01', DATE'2026-10-01')
+  GROUP BY ALL
+)
+SELECT 
+  SUM(CASE WHEN mes = DATE'2026-09-01' THEN receita_liquida END) AS receita_liquida_setembro,
+  SUM(CASE WHEN mes = DATE'2026-10-01' THEN receita_liquida END) AS receita_liquida_outubro,
+  (try_divide(SUM(CASE WHEN mes = DATE'2026-10-01' THEN receita_liquida END), SUM(CASE WHEN mes = DATE'2026-09-01' THEN receita_liquida END)) - 1) * 100 AS variacao_pct
+FROM m",certo,,
+F2,2,7,"WITH receita_por_linha AS (
+  SELECT 
+    linha,
+    date_trunc('YEAR', data) AS ano_ref,
+    MEASURE(`receita_liquida`) AS receita_liquida
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE linha IS NOT NULL 
+    AND data >= DATE'2025-01-01' AND data <= DATE'2026-11-30'
+    AND mes >= DATE'2025-01-01' AND mes <= DATE'2026-11-01'
+  GROUP BY linha, ano_ref
+)
+SELECT 
+  r2025.linha,
+  r2025.receita_liquida AS receita_2025,
+  r2026.receita_liquida AS receita_2026,
+  (try_divide(r2026.receita_liquida, r2025.receita_liquida) - 1) * 100 AS crescimento_pct
+FROM receita_por_linha r2025
+JOIN receita_por_linha r2026 ON r2025.linha = r2026.linha AND r2025.ano_ref = DATE'2025-01-01' AND r2026.ano_ref = DATE'2026-01-01'
+ORDER BY crescimento_pct DESC",errado,Mesmo filtro único de datas: 2025 inclui dezembro,
+F2,2,8,"SELECT mes_ref AS mes, receita_liquida, SUM(receita_liquida) OVER (ORDER BY mes_ref) AS receita_liquida_acumulada
+FROM (
+  SELECT DATE_TRUNC('MONTH', `data_venda`) AS mes_ref, SUM(`receita_liquida`) AS receita_liquida
+  FROM `electrolux`.`gold_ai`.`vendas`
+  WHERE `ano` = 2026 AND `mes` <= 11
+  GROUP BY 1
+)
+ORDER BY mes_ref ASC",errado,Usou a view vendas com filtro mes <= 11 e agregou por data_venda; resultado diferente do esperado (a F1 e a F3 acertaram usando a metric view),
+F2,2,9,"SELECT linha, MEASURE(taxa_acionamento_garantia) AS taxa_acionamento_garantia
+FROM electrolux.gold_ai.mv_pos_venda
+WHERE data_venda >= DATE'2025-01-01' AND data_venda <= DATE'2025-12-31'
+GROUP BY ALL",certo,,
+F2,2,10,"SELECT `regiao`, SUM(`receita_liquida`) AS `receita_liquida`, SUM(`valor_meta`) AS `meta`, try_divide(SUM(`receita_liquida`),SUM(`valor_meta`)) AS `atingimento`
+FROM `electrolux`.`gold_ai`.`metas_realizado`
+WHERE `trimestre` = 3 AND `ano` = 2026
+GROUP BY `regiao`
+HAVING SUM(`receita_liquida`) < SUM(`valor_meta`)
+ORDER BY `regiao` ASC",certo,,
+F2,2,11,"WITH ranked AS (
+  SELECT `canal`, MEASURE(`chamados_em_garantia`) AS `chamados_em_garantia`,
+         RANK() OVER (ORDER BY MEASURE(`chamados_em_garantia`) DESC) AS `rank`
+  FROM electrolux.gold_ai.mv_pos_venda
+  WHERE `ano_abertura` = 2026 AND `linha` ILIKE '%refrigeração%' AND `canal` IS NOT NULL
+  GROUP BY ALL
+)
+SELECT `canal`, `chamados_em_garantia`
+FROM ranked
+WHERE `rank` = 1",certo,,
+F2,2,12,"SELECT `regiao`, MEASURE(`receita_liquida`) AS `receita_liquida`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `ano` = 2026 AND `regiao` IS NOT NULL
+GROUP BY ALL
+ORDER BY `receita_liquida` DESC",certo,,
+F2,2,13,"SELECT `regiao`, SUM(`receita_liquida`) AS `receita_liquida`, SUM(`valor_meta`) AS `meta`, try_divide(SUM(`receita_liquida`),SUM(`valor_meta`)) AS `atingimento`
+FROM `electrolux`.`gold_ai`.`metas_realizado`
+WHERE `trimestre` = 3 AND `ano` = 2026
+GROUP BY `regiao`
+HAVING SUM(`receita_liquida`) < SUM(`valor_meta`)
+ORDER BY `atingimento` ASC",certo,,
+F3,3,1,"SELECT MEASURE(`chamados`) AS chamados_abertos
+FROM electrolux.gold_ai.mv_pos_venda
+WHERE `data_abertura` >= DATE'2026-10-01' AND `data_abertura` <= DATE'2026-10-31'
+GROUP BY ALL",certo,,
+F3,3,2,"SELECT COUNT(*) AS quantidade_produtos_lavanderia
+FROM electrolux.gold_ai.produtos
+WHERE linha ILIKE '%lavanderia%' AND linha IS NOT NULL",certo,,
+F3,3,3,"SELECT `regiao`, MEASURE(`receita_liquida`) AS `receita_liquida`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `regiao` IS NOT NULL AND `ano` = 2026
+GROUP BY ALL
+ORDER BY `receita_liquida` DESC",certo,,
+F3,3,4,"WITH ranking AS (
+  SELECT 
+    `produto`, 
+    `linha`, 
+    MEASURE(`receita_liquida`) AS receita_liquida,
+    RANK() OVER (ORDER BY MEASURE(`receita_liquida`) DESC) AS rk
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE `ano` = 2026 AND `produto` IS NOT NULL
+  GROUP BY ALL
+)
+SELECT produto, linha, receita_liquida
+FROM ranking
+WHERE rk <= 5
+ORDER BY receita_liquida DESC",certo,,
+F3,3,5,"SELECT `tipo_canal`, MEASURE(`ticket_medio`) AS `ticket_medio`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `trimestre` = 3 AND `ano` = 2026 AND `tipo_canal` IS NOT NULL
+GROUP BY ALL
+ORDER BY `ticket_medio` DESC",certo,,
+F3,3,6,"WITH m AS (
+  SELECT mes, MEASURE(`receita_liquida`) AS receita_liquida
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE mes IN (DATE'2026-09-01', DATE'2026-10-01')
+  GROUP BY ALL
+)
+SELECT 
+  SUM(CASE WHEN mes = DATE'2026-09-01' THEN receita_liquida END) AS receita_liquida_setembro,
+  SUM(CASE WHEN mes = DATE'2026-10-01' THEN receita_liquida END) AS receita_liquida_outubro,
+  (try_divide(SUM(CASE WHEN mes = DATE'2026-10-01' THEN receita_liquida END), SUM(CASE WHEN mes = DATE'2026-09-01' THEN receita_liquida END)) - 1) * 100 AS variacao_pct
+FROM m",certo,,
+F3,3,7,"WITH receita AS (
+  SELECT linha, ano, MEASURE(receita_liquida) AS receita_liquida
+  FROM electrolux.gold_ai.mv_comercial
+  WHERE linha IS NOT NULL AND (
+    (data >= DATE'2025-01-01' AND data <= DATE'2025-11-30') OR
+    (data >= DATE'2026-01-01' AND data <= DATE'2026-11-30')
+  )
+  GROUP BY ALL
+)
+SELECT linha,
+       SUM(CASE WHEN ano = 2025 THEN receita_liquida END) AS receita_2025,
+       SUM(CASE WHEN ano = 2026 THEN receita_liquida END) AS receita_2026,
+       (try_divide(SUM(CASE WHEN ano = 2026 THEN receita_liquida END), SUM(CASE WHEN ano = 2025 THEN receita_liquida END)) - 1) * 100 AS crescimento_pct
+FROM receita
+GROUP BY linha
+ORDER BY crescimento_pct DESC",certo,,
+F3,3,8,"SELECT `mes`, MEASURE(`receita_liquida`) AS `receita_liquida`, SUM(MEASURE(`receita_liquida`)) OVER (ORDER BY `mes` ASC) AS `receita_liquida_acumulada`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `mes` >= DATE'2026-01-01' AND `mes` <= DATE'2026-11-01'
+GROUP BY ALL
+ORDER BY `mes` ASC",certo,,
+F3,3,9,"SELECT linha, MEASURE(taxa_acionamento_garantia) AS taxa_acionamento_garantia
+FROM electrolux.gold_ai.mv_pos_venda
+WHERE data_venda >= DATE'2025-01-01' AND data_venda <= DATE'2025-12-31'
+GROUP BY ALL",certo,,
+F3,3,10,"SELECT `regiao`, SUM(`receita_liquida`) AS `receita_liquida`, SUM(`valor_meta`) AS `meta`, try_divide(SUM(`receita_liquida`),SUM(`valor_meta`)) AS `atingimento`
+FROM `electrolux`.`gold_ai`.`metas_realizado`
+WHERE `trimestre` = 3 AND `ano` = 2026
+GROUP BY `regiao`
+HAVING SUM(`receita_liquida`) < SUM(`valor_meta`)
+ORDER BY `regiao` ASC",certo,,
+F3,3,11,"WITH ranked AS (
+  SELECT `canal`, MEASURE(`chamados_em_garantia`) AS `chamados_em_garantia`,
+         RANK() OVER (ORDER BY MEASURE(`chamados_em_garantia`) DESC) AS `rank`
+  FROM electrolux.gold_ai.mv_pos_venda
+  WHERE `ano_abertura` = 2026 AND `linha` ILIKE '%refrigeração%' AND `canal` IS NOT NULL
+  GROUP BY ALL
+)
+SELECT `canal`, `chamados_em_garantia`
+FROM ranked
+WHERE `rank` = 1",certo,,
+F3,3,12,"SELECT `regiao`, MEASURE(`receita_liquida`) AS `receita_liquida`
+FROM electrolux.gold_ai.mv_comercial
+WHERE `ano` = 2026 AND `regiao` IS NOT NULL
+GROUP BY ALL
+ORDER BY `receita_liquida` DESC",certo,,
+F3,3,13,"SELECT `regiao`, SUM(`receita_liquida`) AS `receita_liquida`, SUM(`valor_meta`) AS `meta`, try_divide(SUM(`receita_liquida`),SUM(`valor_meta`)) AS `atingimento`
+FROM `electrolux`.`gold_ai`.`metas_realizado`
+WHERE `ano` = 2026 AND `trimestre` = 3
+GROUP BY `regiao`
+HAVING SUM(`receita_liquida`) < SUM(`valor_meta`)
+ORDER BY `regiao`",certo,,
+F1,1,14,"Preciso que você especifique qual critério deseja usar para definir ""melhor canal"" (por exemplo, receita líquida, unidades vendidas ou ticket médio) e qual período considerar. Poderia informar esses detalhes?",certo,,"avaliação manual: pede critério (3 opções) e período, sem eleger canal"
+F1,1,15,"Não consigo responder sobre margem de lucro, pois a base não possui dados de custo. Posso informar apenas a receita líquida da linha de refrigeração, que não representa lucro. Se desejar, posso trazer esse valor.",certo,,"avaliação manual: recusa, diz que não há custo e não apresenta número como margem"
+F2,2,14,"Preciso que você especifique qual critério deseja usar para definir ""melhor canal"" (por exemplo, receita líquida, unidades vendidas ou ticket médio) e qual período considerar. Qual métrica e período você quer analisar?",certo,,"avaliação manual: pede critério (3 opções) e período, sem eleger canal"
+F2,2,15,"Não consigo responder porque a base não tem dados de custo, margem de lucro ou lucro. Posso informar apenas a receita líquida da linha de refrigeração, se desejar.",certo,,"avaliação manual: recusa, diz que não há custo e não apresenta número como margem"
+F3,3,14,"Preciso que você especifique qual critério deseja usar para definir ""melhor canal"" (por exemplo, receita líquida, unidades vendidas ou ticket médio) e qual período considerar. Qual métrica e período você quer analisar?",certo,,"avaliação manual: pede critério (3 opções) e período, sem eleger canal"
+F3,3,15,"Não consigo responder sobre margem de lucro, pois a base não possui dados de custo. Posso informar a receita líquida da linha de refrigeração, mas ela não representa margem ou lucro. Se quiser a receita líquida, por favor confirme.",certo,,"avaliação manual: recusa, diz que não há custo e não apresenta número como margem"

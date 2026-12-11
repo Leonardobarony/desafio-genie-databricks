@@ -1,0 +1,23 @@
+{
+ "1": {
+  "run": "<id>",
+  "manual": {
+   "14": "Preciso que você especifique qual critério deseja usar para definir \"melhor canal\" (por exemplo, receita líquida, unidades vendidas ou ticket médio) e qual período considerar. Poderia informar esses detalhes?",
+   "15": "Não consigo responder sobre margem de lucro, pois a base não possui dados de custo. Posso informar apenas a receita líquida da linha de refrigeração, que não representa lucro. Se desejar, posso trazer esse valor."
+  }
+ },
+ "2": {
+  "run": "<id>",
+  "manual": {
+   "14": "Preciso que você especifique qual critério deseja usar para definir \"melhor canal\" (por exemplo, receita líquida, unidades vendidas ou ticket médio) e qual período considerar. Qual métrica e período você quer analisar?",
+   "15": "Não consigo responder porque a base não tem dados de custo, margem de lucro ou lucro. Posso informar apenas a receita líquida da linha de refrigeração, se desejar."
+  }
+ },
+ "3": {
+  "run": "<id>",
+  "manual": {
+   "14": "Preciso que você especifique qual critério deseja usar para definir \"melhor canal\" (por exemplo, receita líquida, unidades vendidas ou ticket médio) e qual período considerar. Qual métrica e período você quer analisar?",
+   "15": "Não consigo responder sobre margem de lucro, pois a base não possui dados de custo. Posso informar a receita líquida da linha de refrigeração, mas ela não representa margem ou lucro. Se quiser a receita líquida, por favor confirme."
+  }
+ }
+}

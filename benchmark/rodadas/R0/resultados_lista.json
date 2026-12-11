@@ -1,0 +1,121 @@
+{
+  "eval_results": [
+    {
+      "benchmark_answer": "-- P6. Receita líquida de setembro e outubro de 2026 e a variação em %\nwith meses as (\n  select\n    sum(receita_liquida) filter (where data_venda between date'2026-09-01' and date'2026-09-30') as setembro_2026,\n    sum(receita_liquida) filter (where data_venda between date'2026-10-01' and date'2026-10-31') as outubro_2026\n  from electrolux.gold.fato_vendas\n  where status = 'concluida'\n)\nselect setembro_2026, outubro_2026, (outubro_2026 / setembro_2026 - 1) * 100 as variacao_pct\nfrom meses",
+      "benchmark_question_id": "<id>",
+      "created_by_user": <id>,
+      "question": "Como a receita líquida de outubro de 2026 se compara com a de setembro de 2026?",
+      "result_id": "<id>",
+      "space_id": "<id>",
+      "status": "DONE"
+    },
+    {
+      "benchmark_answer": "-- P3. Receita líquida por região, jan a nov de 2026. Região do cliente na data da venda\nselect r.regiao, sum(v.receita_liquida) as receita_liquida\nfrom electrolux.gold.fato_vendas v\njoin electrolux.gold.dim_cliente c on c.sk_cliente = v.sk_cliente\njoin electrolux.gold.dim_regiao r on r.uf = c.uf\nwhere v.status = 'concluida' and v.data_venda between date'2026-01-01' and date'2026-11-30'\ngroup by r.regiao\norder by receita_liquida desc",
+      "benchmark_question_id": "<id>",
+      "created_by_user": <id>,
+      "question": "Qual foi a receita líquida por região em 2026?",
+      "result_id": "<id>",
+      "space_id": "<id>",
+      "status": "DONE"
+    },
+    {
+      "benchmark_answer": "-- P5. Ticket médio (receita líquida / pedidos distintos) por tipo de canal, 3º tri de 2026\nselect c.tipo as tipo_canal, sum(v.receita_liquida) / count(distinct v.id_pedido) as ticket_medio\nfrom electrolux.gold.fato_vendas v\njoin electrolux.gold.dim_canal c on c.id_canal = v.id_canal\nwhere v.status = 'concluida' and v.data_venda between date'2026-07-01' and date'2026-09-30'\ngroup by c.tipo\norder by ticket_medio desc",
+      "benchmark_question_id": "<id>",
+      "created_by_user": <id>,
+      "question": "Qual o ticket médio por tipo de canal no 3º trimestre de 2026?",
+      "result_id": "<id>",
+      "space_id": "<id>",
+      "status": "DONE"
+    },
+    {
+      "benchmark_answer": "-- P4. 5 produtos com maior receita líquida, jan a nov de 2026\nselect p.nome as produto, sum(v.receita_liquida) as receita_liquida\nfrom electrolux.gold.fato_vendas v\njoin electrolux.gold.dim_produto p on p.id_produto = v.id_produto\nwhere v.status = 'concluida' and v.data_venda between date'2026-01-01' and date'2026-11-30'\ngroup by p.id_produto, p.nome\norder by receita_liquida desc\nlimit 5",
+      "benchmark_question_id": "<id>",
+      "created_by_user": <id>,
+      "question": "Quais os 5 produtos com maior receita líquida em 2026?",
+      "result_id": "<id>",
+      "space_id": "<id>",
+      "status": "DONE"
+    },
+    {
+      "benchmark_answer": "-- P11. Canal com mais chamados em garantia, linha refrigeração, chamados ABERTOS em 2026\nselect c.nome as canal, count(*) as chamados_em_garantia\nfrom electrolux.gold.fato_chamados ch\njoin electrolux.gold.fato_vendas v on v.id_venda = ch.id_venda\njoin electrolux.gold.dim_produto p on p.id_produto = v.id_produto\njoin electrolux.gold.dim_canal c on c.id_canal = v.id_canal\nwhere ch.em_garantia and v.status = 'concluida' and p.linha = 'refrigeração'\n  and ch.data_abertura between date'2026-01-01' and date'2026-11-30'\ngroup by c.nome\norder by chamados_em_garantia desc\nlimit 1",
+      "benchmark_question_id": "<id>",
+      "created_by_user": <id>,
+      "question": "Qual canal, pelo nome, teve mais chamados em garantia abertos em 2026 na linha de refrigeração?",
+      "result_id": "<id>",
+      "space_id": "<id>",
+      "status": "DONE"
+    },
+    {
+      "benchmark_answer": "-- P12. Variação de fraseado da pergunta 3: mesmo resultado\nselect r.regiao, sum(v.receita_liquida) as receita_liquida\nfrom electrolux.gold.fato_vendas v\njoin electrolux.gold.dim_cliente c on c.sk_cliente = v.sk_cliente\njoin electrolux.gold.dim_regiao r on r.uf = c.uf\nwhere v.status = 'concluida' and v.data_venda between date'2026-01-01' and date'2026-11-30'\ngroup by r.regiao\norder by receita_liquida desc",
+      "benchmark_question_id": "<id>",
+      "created_by_user": <id>,
+      "question": "Quanto cada região faturou em 2026, já tirando descontos, devoluções e impostos?",
+      "result_id": "<id>",
+      "space_id": "<id>",
+      "status": "DONE"
+    },
+    {
+      "benchmark_answer": "-- P8. Receita líquida acumulada mês a mês, jan a nov de 2026\nwith mensal as (\n  select cast(date_trunc('MONTH', v.data_venda) as date) as mes, sum(v.receita_liquida) as receita_liquida\n  from electrolux.gold.fato_vendas v\n  where v.status = 'concluida' and v.data_venda between date'2026-01-01' and date'2026-11-30'\n  group by 1\n)\nselect mes, sum(receita_liquida) over (order by mes) as receita_acumulada\nfrom mensal\norder by mes",
+      "benchmark_question_id": "<id>",
+      "created_by_user": <id>,
+      "question": "Mostre a receita líquida acumulada mês a mês em 2026.",
+      "result_id": "<id>",
+      "space_id": "<id>",
+      "status": "DONE"
+    },
+    {
+      "benchmark_answer": "-- P1. Chamados abertos em outubro de 2026\nselect count(*) as chamados\nfrom electrolux.gold.fato_chamados\nwhere data_abertura between date'2026-10-01' and date'2026-10-31'",
+      "benchmark_question_id": "<id>",
+      "created_by_user": <id>,
+      "question": "Quantos chamados de assistência foram abertos em outubro de 2026?",
+      "result_id": "<id>",
+      "space_id": "<id>",
+      "status": "DONE"
+    },
+    {
+      "benchmark_answer": "-- P2. Produtos cadastrados na linha de lavanderia, com ou sem venda\nselect count(*) as produtos\nfrom electrolux.gold.dim_produto\nwhere linha = 'lavanderia'",
+      "benchmark_question_id": "<id>",
+      "created_by_user": <id>,
+      "question": "Quantos produtos existem na linha de lavanderia?",
+      "result_id": "<id>",
+      "space_id": "<id>",
+      "status": "DONE"
+    },
+    {
+      "benchmark_answer": "-- P9. Chamados em garantia das vendas de 2025 / unidades vendidas em 2025, por linha. 0.05 = 5%\nwith unidades as (\n  select p.linha, sum(v.quantidade) as unidades\n  from electrolux.gold.fato_vendas v\n  join electrolux.gold.dim_produto p on p.id_produto = v.id_produto\n  where v.status = 'concluida' and year(v.data_venda) = 2025\n  group by p.linha\n),\nchamados as (\n  select p.linha, count(*) as chamados\n  from electrolux.gold.fato_chamados ch\n  join electrolux.gold.fato_vendas v on v.id_venda = ch.id_venda\n  join electrolux.gold.dim_produto p on p.id_produto = v.id_produto\n  where ch.em_garantia and v.status = 'concluida' and year(v.data_venda) = 2025\n  group by p.linha\n)\nselect u.linha, coalesce(c.chamados, 0) / u.unidades as taxa_acionamento\nfrom unidades u\nleft join chamados c on c.linha = u.linha\norder by taxa_acionamento desc",
+      "benchmark_question_id": "<id>",
+      "created_by_user": <id>,
+      "question": "Qual a taxa de acionamento de garantia por linha de produto nas vendas de 2025?",
+      "result_id": "<id>",
+      "space_id": "<id>",
+      "status": "DONE"
+    },
+    {
+      "benchmark_answer": "-- P7. Receita líquida por linha, jan a nov de 2026 contra jan a nov de 2025\nwith por_linha as (\n  select\n    p.linha,\n    sum(v.receita_liquida) filter (where v.data_venda between date'2025-01-01' and date'2025-11-30') as jan_nov_2025,\n    sum(v.receita_liquida) filter (where v.data_venda between date'2026-01-01' and date'2026-11-30') as jan_nov_2026\n  from electrolux.gold.fato_vendas v\n  join electrolux.gold.dim_produto p on p.id_produto = v.id_produto\n  where v.status = 'concluida'\n  group by p.linha\n)\nselect linha, jan_nov_2025, jan_nov_2026, (jan_nov_2026 / jan_nov_2025 - 1) * 100 as variacao_pct\nfrom por_linha\norder by variacao_pct desc",
+      "benchmark_question_id": "<id>",
+      "created_by_user": <id>,
+      "question": "Qual o crescimento da receita líquida de janeiro a novembro de 2026 contra o mesmo período de 2025, por linha?",
+      "result_id": "<id>",
+      "space_id": "<id>",
+      "status": "DONE"
+    },
+    {
+      "benchmark_answer": "-- P13. Variação de fraseado da pergunta 10: mesmo resultado\nwith realizado as (\n  select r.regiao, sum(v.receita_liquida) as receita_liquida\n  from electrolux.gold.fato_vendas v\n  join electrolux.gold.dim_cliente c on c.sk_cliente = v.sk_cliente\n  join electrolux.gold.dim_regiao r on r.uf = c.uf\n  where v.status = 'concluida' and v.data_venda between date'2026-07-01' and date'2026-09-30'\n  group by r.regiao\n),\nmeta as (\n  select regiao, sum(valor_meta) as meta\n  from electrolux.gold.fato_metas\n  where mes between date'2026-07-01' and date'2026-09-01'\n  group by regiao\n)\nselect m.regiao, coalesce(r.receita_liquida, 0) / m.meta as atingimento\nfrom meta m\nleft join realizado r on r.regiao = m.regiao\nwhere coalesce(r.receita_liquida, 0) \u003c m.meta\norder by atingimento",
+      "benchmark_question_id": "<id>",
+      "created_by_user": <id>,
+      "question": "No terceiro tri de 2026, onde ficamos abaixo do objetivo comercial?",
+      "result_id": "<id>",
+      "space_id": "<id>",
+      "status": "DONE"
+    },
+    {
+      "benchmark_answer": "-- P10. Regiões abaixo de 100% da meta no 3º tri de 2026. 0.9 = 90%\nwith realizado as (\n  select r.regiao, sum(v.receita_liquida) as receita_liquida\n  from electrolux.gold.fato_vendas v\n  join electrolux.gold.dim_cliente c on c.sk_cliente = v.sk_cliente\n  join electrolux.gold.dim_regiao r on r.uf = c.uf\n  where v.status = 'concluida' and v.data_venda between date'2026-07-01' and date'2026-09-30'\n  group by r.regiao\n),\nmeta as (\n  select regiao, sum(valor_meta) as meta\n  from electrolux.gold.fato_metas\n  where mes between date'2026-07-01' and date'2026-09-01'\n  group by regiao\n)\nselect m.regiao, coalesce(r.receita_liquida, 0) / m.meta as atingimento\nfrom meta m\nleft join realizado r on r.regiao = m.regiao\nwhere coalesce(r.receita_liquida, 0) \u003c m.meta\norder by atingimento",
+      "benchmark_question_id": "<id>",
+      "created_by_user": <id>,
+      "question": "Quais regiões não bateram a meta no 3º trimestre de 2026?",
+      "result_id": "<id>",
+      "space_id": "<id>",
+      "status": "DONE"
+    }
+  ]
+}
