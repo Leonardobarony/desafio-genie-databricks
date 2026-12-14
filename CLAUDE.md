@@ -29,7 +29,7 @@ Responder sempre em português.
 - [x] Fase 4: bronze e silver rodando (`databricks bundle deploy` e `bundle run electrolux_medalhao`). Lotes 1 e 2 carregados; aceites 1 a 4 passam (`tests/validacao/silver.sql`)
 - [x] Fase 5: gold (pipeline), `gold_ai` (`python tools/sql.py src/05_governanca/gold_ai.sql`) e tags (`tags.sql`). Validações `gold.sql`, `comentarios.sql` e `silver.sql` passam
 - [x] Fase 6: gabarito em `benchmark/gabarito/` (`python tools/gabarito.py`), conferido pelo `avaliador-benchmark` a partir da silver: 13 de 13 iguais. Pergunta 11 reescrita com aprovação do usuário
-- [x] Fase 7: baseline e Genie. R0 a R5 e 3 execuções finais exportadas em `benchmark/rodadas/` (F1 13, F2 13, F3 15 de 15). **Go-live: NO-GO** (Q7, crítica, errou em 2 de 3). Decisão e plano para passar em `benchmark/decisao_go_live.md`
+- [x] Fase 7: baseline e Genie. R0 a R5 e 3 execuções finais exportadas em `benchmark/rodadas/` (F1 13, F2 13, F3 15 de 15). **Go-live: NO-GO** (Q7, crítica, errou em 2 de 3). Segunda tentativa (view `comparativo_ano_anterior`): G1 13 de 15, G2 10 de 13, G3 não rodada; **segue NO-GO** (14/12/2026). Decisão e plano para passar em `benchmark/decisao_go_live.md`
 - [x] Fase 8: plano de adoção e guia em `docs/adocao/` (Task 12)
 - [ ] Fase 9 (Task 13): diagrama, slides (`apresentacao/slides.html`) e roteiro prontos; capturas do plano B feitas (fora do Git); falta só o ensaio cronometrado
 

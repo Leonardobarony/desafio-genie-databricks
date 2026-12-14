@@ -106,7 +106,7 @@ def usar_gold_ai(space_id: str) -> None:
     atual = _cli("genie", "get-space", space_id, "--include-serialized-space")
     espaco = json.loads(atual["serialized_space"])
     ident = lambda nomes: sorted(({"identifier": f"{CATALOGO}.gold_ai.{n}"} for n in nomes), key=lambda x: x["identifier"])
-    espaco["data_sources"]["tables"] = ident(["vendas", "metas_realizado", "assistencia_tecnica", "produtos"])
+    espaco["data_sources"]["tables"] = ident(["vendas", "metas_realizado", "assistencia_tecnica", "produtos", "comparativo_ano_anterior"])
     espaco["data_sources"]["metric_views"] = ident(["mv_comercial", "mv_pos_venda"])
     _cli("genie", "update-space", space_id, "--serialized-space", json.dumps(espaco, ensure_ascii=False))
 

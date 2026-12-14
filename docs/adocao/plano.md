@@ -4,9 +4,9 @@ Cenário fictício, dados sintéticos. Este plano segue o PRD (seções 8 e 9) e
 
 ## 0. Condição de entrada: o go-live ainda não passou
 
-O benchmark deu **NO-GO**: 13, 13 e 15 de 15 nas três execuções finais, e a Q7 (crítica) errou em duas. **O piloto só começa depois que o go-live passar** (no mínimo 14 de 15, 100% das 7 críticas, em 3 execuções seguidas). O caminho para passar está em `decisao_go_live.md` (medida de "mesmo período do ano anterior" na `gold_ai`, que depende de aprovação).
+O benchmark deu **NO-GO** em duas tentativas: 13, 13 e 15 de 15 nas três primeiras execuções (a Q7, crítica, errou em duas); depois da correção da Q7, 13 de 15 e 10 de 13, com a Q6 (crítica) errada em uma. **O piloto só começa depois que o go-live passar** (no mínimo 14 de 15, 100% das 7 críticas, em 3 execuções seguidas). O caminho para passar está em `decisao_go_live.md` (ajustes em Q6, Q8 e Q13; o da Q13 muda métricas e depende de aprovação).
 
-Se houver pressão para começar antes, a alternativa é um piloto restrito: só perguntas de receita, pedidos e garantia, com a Q7 (comparação entre anos) fora do ar e avisada no guia. Isso é uma decisão do dono de negócio, não do time técnico.
+Se houver pressão para começar antes, a alternativa é um piloto restrito: só perguntas de receita, pedidos e garantia, sem comparação entre períodos (Q6, Q7) e sem atingimento de meta por região (Q13), com o aviso no guia. Isso é uma decisão do dono de negócio, não do time técnico.
 
 ## 1. Piloto
 

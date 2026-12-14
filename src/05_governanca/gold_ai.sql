@@ -101,6 +101,40 @@ comment 'Cadastro de produtos, um registro por produto, com ou sem venda. Use pa
 as
 select id_produto, nome, linha, preco_lista from ${catalogo}.gold.dim_produto;
 
+create or replace view ${catalogo}.gold_ai.comparativo_ano_anterior (
+  mes comment 'Primeiro dia do mês',
+  ano comment 'Ano do mês',
+  linha comment 'Linha de produto',
+  regiao comment 'Região do cliente na data da venda',
+  canal comment 'Nome do canal de venda',
+  tipo_canal comment 'Tipo de canal: varejista, e-commerce próprio ou revenda',
+  receita_liquida comment 'Receita líquida do mês, em reais',
+  receita_liquida_ano_anterior comment 'Receita líquida do MESMO mês um ano antes, em reais; zero se não houve venda',
+  unidades comment 'Unidades vendidas no mês',
+  unidades_ano_anterior comment 'Unidades vendidas no MESMO mês um ano antes; zero se não houve venda'
+)
+comment 'Comparação de cada mês com o mesmo mês do ano anterior, por linha, região e canal. Para comparar períodos, filtre os meses desejados e some as duas colunas: elas cobrem exatamente os mesmos meses. Os dados começam em 12/2024, então só compare 2026 com 2025'
+as
+with mensal as (
+  select cast(date_trunc('MONTH', data_venda) as date) as mes, linha, regiao, canal, tipo_canal,
+         sum(receita_liquida) as receita, sum(unidades) as unidades
+  from ${catalogo}.gold_ai.vendas
+  group by all
+),
+chaves as (
+  select mes, linha, regiao, canal, tipo_canal from mensal
+  union
+  select add_months(mes, 12), linha, regiao, canal, tipo_canal from mensal
+  where add_months(mes, 12) <= (select max(mes) from mensal)
+)
+select
+  k.mes, year(k.mes), k.linha, k.regiao, k.canal, k.tipo_canal,
+  coalesce(a.receita, 0), coalesce(p.receita, 0),
+  coalesce(a.unidades, 0), coalesce(p.unidades, 0)
+from chaves k
+left join mensal a on a.mes = k.mes and a.linha = k.linha and a.regiao = k.regiao and a.canal = k.canal and a.tipo_canal = k.tipo_canal
+left join mensal p on p.mes = add_months(k.mes, -12) and p.linha = k.linha and p.regiao = k.regiao and p.canal = k.canal and p.tipo_canal = k.tipo_canal;
+
 create or replace view ${catalogo}.gold_ai.mv_comercial
 with metrics
 language yaml

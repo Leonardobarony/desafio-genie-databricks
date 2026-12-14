@@ -102,9 +102,20 @@ select unidades.linha, mv.taxa, chamados.n / unidades.n as direto
 from unidades left join mv using (linha) left join chamados using (linha)
 where not coalesce(abs(mv.taxa - chamados.n / unidades.n) < 0.00001, false);
 
--- tags nos 30 objetos
+-- tags nos 31 objetos
 select schema_name, table_name, count(*) as tags from ${catalogo}.information_schema.table_tags
 where schema_name in ('silver', 'gold', 'gold_ai') and tag_name in ('camada', 'dominio', 'sensibilidade')
 group by schema_name, table_name having count(*) <> 3;
 select count(distinct schema_name, table_name) as objetos_com_tag from ${catalogo}.information_schema.table_tags
-where schema_name in ('silver', 'gold', 'gold_ai') having count(distinct schema_name, table_name) <> 30;
+where schema_name in ('silver', 'gold', 'gold_ai') having count(distinct schema_name, table_name) <> 31;
+
+-- comparativo_ano_anterior: a soma do ano corrente bate com gold_ai.vendas e o ano anterior é o mesmo dado deslocado
+select 'comparativo_ano_anterior' as problema, atual.r as receita_comparativo, direto.r as receita_vendas
+from (select sum(receita_liquida) r from ${catalogo}.gold_ai.comparativo_ano_anterior) atual,
+     (select sum(receita_liquida) r from ${catalogo}.gold_ai.vendas) direto
+where abs(atual.r - direto.r) > 0.01;
+select 'comparativo: 2026 contra 2025 nao fecha' as problema, c.r26, c.r25, v.r25 as receita_2025_direta
+from (select sum(case when ano = 2026 then receita_liquida_ano_anterior end) r25, sum(case when ano = 2026 then receita_liquida end) r26
+      from ${catalogo}.gold_ai.comparativo_ano_anterior where mes between date'2026-01-01' and date'2026-11-01') c,
+     (select sum(receita_liquida) r25 from ${catalogo}.gold_ai.vendas where data_venda between date'2025-01-01' and date'2025-11-30') v
+where abs(c.r25 - v.r25) > 0.01;

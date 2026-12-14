@@ -29,5 +29,6 @@ alter view ${catalogo}.gold_ai.vendas set tags ('camada' = 'gold_ai', 'dominio' 
 alter view ${catalogo}.gold_ai.metas_realizado set tags ('camada' = 'gold_ai', 'dominio' = 'comercial', 'sensibilidade' = 'interno');
 alter view ${catalogo}.gold_ai.assistencia_tecnica set tags ('camada' = 'gold_ai', 'dominio' = 'pos_venda', 'sensibilidade' = 'interno');
 alter view ${catalogo}.gold_ai.produtos set tags ('camada' = 'gold_ai', 'dominio' = 'cadastro', 'sensibilidade' = 'interno');
+alter view ${catalogo}.gold_ai.comparativo_ano_anterior set tags ('camada' = 'gold_ai', 'dominio' = 'comercial', 'sensibilidade' = 'interno');
 alter view ${catalogo}.gold_ai.mv_comercial set tags ('camada' = 'gold_ai', 'dominio' = 'comercial', 'sensibilidade' = 'interno');
 alter view ${catalogo}.gold_ai.mv_pos_venda set tags ('camada' = 'gold_ai', 'dominio' = 'pos_venda', 'sensibilidade' = 'interno');

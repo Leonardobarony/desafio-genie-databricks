@@ -104,7 +104,7 @@
     <tr><td><b>bronze</b></td><td>Auto Loader, tudo como texto, 7 entidades</td><td>Cópia fiel: nada se perde antes da validação</td></tr>
     <tr><td><b>silver</b></td><td>Padroniza, valida, deduplica; quarentena com motivo; SCD2 de clientes</td><td>Erro de um registro não derruba o resto</td></tr>
     <tr><td><b>gold</b></td><td>5 dimensões e 3 fatos, PK e FK declaradas</td><td>Modelo dimensional que o Genie consegue juntar</td></tr>
-    <tr><td><b>gold_ai</b></td><td>4 views e 2 metric views com sinônimos</td><td>Uma definição por métrica, lida por todos</td></tr>
+    <tr><td><b>gold_ai</b></td><td>5 views e 2 metric views com sinônimos</td><td>Uma definição por métrica, lida por todos</td></tr>
   </table>
 </section>
 
@@ -186,11 +186,13 @@
     <div class="barra"><div style="height:87%">13</div></div>
     <div class="barra"><div style="height:87%">13</div></div>
     <div class="barra ok"><div style="height:100%">15</div></div>
+    <div class="barra"><div style="height:87%">13</div></div>
+    <div class="barra pior"><div style="height:72%">10</div></div>
   </div>
   <div class="rotulos">
-    <span>R0<small>só tabelas</small></span><span>R1<small>metadados</small></span><span>R2<small>metric views</small></span><span>R3<small>sinônimos</small></span><span>R4<small>instruções e exemplos</small></span><span>R5<small>esclarece e recusa</small></span><span>R5b<small>+1 exemplo</small></span><span>F1<small>final</small></span><span>F2<small>final</small></span><span>F3<small>final</small></span>
+    <span>R0<small>só tabelas</small></span><span>R1<small>metadados</small></span><span>R2<small>metric views</small></span><span>R3<small>sinônimos</small></span><span>R4<small>instruções e exemplos</small></span><span>R5<small>esclarece e recusa</small></span><span>R5b<small>+1 exemplo</small></span><span>F1<small>final</small></span><span>F2<small>final</small></span><span>F3<small>final</small></span><span>G1<small>+view anual</small></span><span>G2<small>+view anual</small></span>
   </div>
-  <p class="pequeno" style="margin-top:12px">R0 a R4 e R5b: de 13 perguntas com SQL (Q14 e Q15 só entram a partir da R5, avaliadas à mão). R5, F1, F2 e F3: de 15.</p>
+  <p class="pequeno" style="margin-top:12px">R0 a R4, R5b e G2: de 13 perguntas com SQL (Q14 e Q15 só entram a partir da R5, avaliadas à mão). R5, F1 a F3 e G1: de 15.</p>
 </section>
 
 <!-- 11 -->
@@ -211,23 +213,25 @@
     <div class="cartao destaque"><h3>Subiu</h3>
       <ul style="font-size:20px"><li><b>Instruções e SQL de exemplo</b> (R4): de 7 para 10</li><li><b>Regras de esclarecimento e recusa</b> (R5): Q14 e Q15 passam a ser corretas</li><li><b>Metric views</b> (R2): Q7 e Q9 certas, mas a Q4 piorou: o efeito é misto</li></ul></div>
   </div>
-  <p style="margin-top:10px"><b>Lição:</b> a mesma configuração deu 13, 13 e 15. <span class="azul">Uma execução só não mede um agente.</span></p>
+  <p style="margin-top:10px"><b>Lição:</b> a mesma configuração deu 13, 13 e 15; a seguinte, 13 de 15 e 10 de 13. <span class="azul">Uma execução só não mede um agente.</span></p>
 </section>
 
 <!-- 13 -->
 <section class="slide">
   <div class="bloco">5 · Benchmark · decisão</div>
-  <h2><span class="verm">NO-GO</span>: a Q7 reprovou duas das três execuções</h2>
+  <h2><span class="verm">NO-GO</span>: duas tentativas, nenhuma passou</h2>
   <div class="cols" style="align-items:flex-start">
     <div>
       <table style="font-size:21px"><tr><th>Execução</th><th>Geral</th><th>Críticas</th><th>Erros</th></tr>
         <tr><td>F1</td><td>13 de 15</td><td>6 de 7</td><td>Q7, Q13</td></tr>
         <tr><td>F2</td><td>13 de 15</td><td>6 de 7</td><td>Q7, Q8</td></tr>
-        <tr><td>F3</td><td class="verde">15 de 15</td><td class="verde">7 de 7</td><td>nenhum</td></tr></table>
-      <p class="pequeno" style="margin-top:14px">Critério: ≥ 14 de 15 e 100% das críticas, nas 3 seguidas. Não atende.</p></div>
-    <div class="cartao"><h3>Por que a Q7 falha</h3>
-      <p style="font-size:20px">Pergunta: receita de 2025 contra 2026. O Genie usa <b>um filtro de datas único</b>, e 2025 entra inteiro (com dezembro) contra janeiro a novembro de 2026.</p>
-      <p style="font-size:20px">Quando filtra cada ano até novembro, acerta (F3). A instrução não é seguida de forma consistente.</p></div>
+        <tr><td>F3</td><td class="verde">15 de 15</td><td class="verde">7 de 7</td><td>nenhum</td></tr>
+        <tr><td>G1</td><td>13 de 15</td><td>7 de 7</td><td>Q8, Q13</td></tr>
+        <tr><td>G2</td><td>10 de 13</td><td>5 de 6</td><td>Q6, Q8, Q13</td></tr></table>
+      <p class="pequeno" style="margin-top:14px">Critério: ≥ 14 de 15 e 100% das críticas, nas 3 seguidas. G2 sem Q14 e Q15; G3 não rodada.</p></div>
+    <div class="cartao"><h3>Corrigir uma, quebrar outra</h3>
+      <p style="font-size:20px"><b>Q7 (F1, F2):</b> 2025 entrava inteiro contra janeiro a novembro de 2026. Uma view com os dois anos lado a lado <b>resolveu</b>.</p>
+      <p style="font-size:20px"><b>Q6 (G2):</b> o Genie usou a view nova e <b>esqueceu a variação</b>. Passava antes.</p></div>
   </div>
 </section>
 
@@ -236,9 +240,9 @@
   <div class="bloco">5 · Benchmark · plano para passar</div>
   <h2>Reportar o NO-GO com o caminho até o GO</h2>
   <ol class="passos">
-    <li><span><b>Tirar a conta das mãos do Genie:</b> criar na <code>gold_ai</code> uma medida de "mesmo período do ano anterior" (receita, receita equivalente e variação %). Muda métricas: precisa de aprovação do dono de negócio.</span></li>
-    <li><span><b>Mesma abordagem para Q8 e Q13</b>, que oscilam: medida de acumulado do ano e de atingimento por região no trimestre.</span></li>
-    <li><span><b>Rodar 3 execuções seguidas</b> e a regressão das 15; publicar só se nenhuma que passava passar a falhar.</span></li>
+    <li><span><b>Q6 e Q8 por instrução:</b> comparação sempre com a variação %; acumulado pela coluna <code>mes</code> (a Q8 veio com os valores certos e o tipo de data diferente).</span></li>
+    <li><span><b>Q13 pela camada semântica:</b> atingimento por região no trimestre. Muda métricas: precisa de aprovação do dono de negócio.</span></li>
+    <li><span><b>Rodar 3 execuções seguidas</b> e a regressão das 15; publicar só se nenhuma que passava passar a falhar. Incluir perguntas novas, para não ajustar o Genie ao benchmark.</span></li>
   </ol>
   <div class="aviso">Sem go-live aprovado, o piloto não começa.</div>
 </section>
@@ -265,7 +269,7 @@
     <div class="cartao"><h3>Limitações</h3>
       <ul style="font-size:20px"><li>Dados sintéticos: não dizem nada sobre a operação real</li><li>15 perguntas cobrem pouco do uso real; não é estatística</li><li>Cota da Free Edition: pode desligar a computação no dia</li><li>Q14 e Q15 avaliadas à mão contra critério escrito</li></ul></div>
     <div class="cartao destaque"><h3>Próximos passos</h3>
-      <ol style="font-size:20px;margin:0;padding-left:26px"><li>Medida de mesmo período do ano anterior (Q7, Q8, Q13)</li><li>3 execuções + regressão e nova decisão</li><li>Piloto de 4 semanas</li><li>Ampliar o benchmark com as perguntas dos usuários</li></ol></div>
+      <ol style="font-size:20px;margin:0;padding-left:26px"><li>Ajustar Q6, Q8 e Q13</li><li>3 execuções + regressão e nova decisão</li><li>Piloto de 4 semanas</li><li>Ampliar o benchmark com as perguntas dos usuários</li></ol></div>
   </div>
 </section>
 
@@ -275,7 +279,7 @@
   <h1>Pronto para produção é <span class="azul">o que o benchmark prova</span>, não o que a demo mostra.</h1>
   <ul style="margin-top:22px">
     <li>Gabarito antes, critério antes, três execuções, resultado reportado com NO-GO.</li>
-    <li>Cada melhoria medida isoladamente; as que não ajudaram foram revertidas.</li>
+    <li>Cada mudança medida; o que piorou foi registrado, e o exemplo extra foi revertido.</li>
     <li>O caminho até o GO está escrito e depende de uma decisão de negócio.</li>
   </ul>
   <p class="pequeno" style="margin-top:28px">Cenário fictício · dados sintéticos · repositório público anonimizado com README, testes e benchmark.</p>
@@ -284,9 +288,9 @@
 <div class="rodape"><span>Assistente Comercial Electrolux (cenário fictício)</span><span id="pg"></span></div>
 </div>
 <script>
-const mapa={cab:["R0","R1","R2","R3","R4","R5","R5b","F1","F2","F3"],
+const mapa={cab:["R0","R1","R2","R3","R4","R5","R5b","F1","F2","F3","G1","G2"],
  q:[["Q1","simples",0],["Q2","simples",0],["Q3","agregação",1],["Q4","ranking",1],["Q5","agregação",0],["Q6","mês contra mês",1],["Q7","ano contra ano",1],["Q8","acumulado",0],["Q9","junção",1],["Q10","junção",1],["Q11","junção, 3 entidades",0],["Q12","variação da Q3",0],["Q13","variação da Q10",0],["Q14","ambígua",0],["Q15","fora do escopo",1]],
- d:{R0:"GGGGxxxxxxGGx..",R1:"GGGGxxxxxxGGx..",R2:"GGGxxxGxGxGGx..",R3:"GGGxGxxxGxGGx..",R4:"GGGGGGxxGGGGx..",R5b:"GGGGGGxxGGxGx..",R5:"GGGGGGxGGGGGxGG",F1:"GGGGGGxGGGGGxGG",F2:"GGGGGGxxGGGGGGG",F3:"GGGGGGGGGGGGGGG"}};
+ d:{R0:"GGGGxxxxxxGGx..",R1:"GGGGxxxxxxGGx..",R2:"GGGxxxGxGxGGx..",R3:"GGGxGxxxGxGGx..",R4:"GGGGGGxxGGGGx..",R5b:"GGGGGGxxGGxGx..",R5:"GGGGGGxGGGGGxGG",F1:"GGGGGGxGGGGGxGG",F2:"GGGGGGxxGGGGGGG",F3:"GGGGGGGGGGGGGGG",G1:"GGGGGGGxGGGGxGG",G2:"GGGGGxGxGGGGx.."}};
 (function(){let h="<tr><th></th><th></th>"+mapa.cab.map(c=>"<th>"+c+"</th>").join("")+"</tr>";
  mapa.q.forEach((q,i)=>{h+="<tr><td class='q'><b>"+q[0]+(q[2]?" ★":"")+"</b></td><td class='q mut'>"+q[1]+"</td>"+mapa.cab.map(c=>{const v=mapa.d[c][i];return "<td><span class='c "+(v=="G"?"g":v=="x"?"x":"n")+"'></span></td>"}).join("")+"</tr>"});
  document.getElementById("mapa").innerHTML=h})();

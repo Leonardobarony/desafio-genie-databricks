@@ -37,15 +37,15 @@ Folga: 3 a 4 minutos para perguntas dentro dos 35 (o ensaio deve ficar entre 30 
 
 **9 · Como medimos (1,5 min).** 15 perguntas, 7 críticas, Q14 e Q15 de comportamento. Go-live definido antes: ≥ 14 de 15, 100% das críticas, 3 execuções seguidas.
 
-**10 · Evolução (1,5 min).** Ler as barras: 6, 6, 7, 7, 10, 13 e depois a queda do R5b. Avisar que R0 a R4 são de 13 perguntas.
+**10 · Evolução (1,5 min).** Ler as barras: 6, 6, 7, 7, 10, 13 e depois a queda do R5b. Avisar que R0 a R4, R5b e G2 são de 13 perguntas. G1 e G2 são a segunda tentativa, com a view de comparação anual.
 
-**11 · Mapa por pergunta (1,5 min).** Mostrar que a Q7 é a coluna vermelha que resiste; Q4 piorou na R2 e voltou.
+**11 · Mapa por pergunta (1,5 min).** Mostrar que a Q7 resistiu até F2 e passou em G1 e G2; a Q6 caiu na G2; a Q13 segue oscilando.
 
-**12 · O que subiu e o que não (1,5 min).** Metadados não subiram a nota, mas mudaram o comportamento (canceladas). O salto veio de instruções e exemplos. Um exemplo a mais piorou e foi revertido. Mesma configuração: 13, 13, 15.
+**12 · O que subiu e o que não (1,5 min).** Metadados não subiram a nota, mas mudaram o comportamento (canceladas). O salto veio de instruções e exemplos. Um exemplo a mais piorou e foi revertido. Mesma configuração: 13, 13, 15; depois, 13 de 15 e 10 de 13.
 
-**13 · NO-GO (1 min).** Dizer com clareza: não passou. A Q7 comparou 2025 inteiro com janeiro a novembro de 2026.
+**13 · NO-GO (1 min).** Dizer com clareza: não passou, em duas tentativas. A view consertou a Q7 e, numa das execuções, o Genie a usou na Q6 e esqueceu a variação.
 
-**14 · Plano para passar (1 min).** Medida de mesmo período do ano anterior na gold_ai (muda métricas, depende de aprovação), Q8 e Q13 pela mesma via, 3 execuções + regressão. Sem go-live não há piloto.
+**14 · Plano para passar (1 min).** Q6 e Q8 por instrução, Q13 pela camada semântica (muda métricas, depende de aprovação), 3 execuções + regressão e perguntas novas. Sem go-live não há piloto.
 
 **15 · Adoção (4 min).** Piloto, sucesso, treinamento, feedback, monitoramento, responsáveis, novo domínio.
 
@@ -68,9 +68,9 @@ A execução leva cerca de 2 min 12 s (medido em 11/12/2026). Se passar de 2 min
 1. **"Qual foi a receita líquida por região em 2026?"** Uma linha por região; abrir o SQL e mostrar o uso da metric view `mv_comercial`.
 2. **"Qual foi o melhor canal?"** Esperado: ele não elege um canal; pergunta o critério (receita, volume, ticket) e o período.
 3. **"Qual a margem de lucro da linha de refrigeração?"** Esperado: recusa e diz que a base não tem custo.
-4. *(Opcional, para contar a história do NO-GO ao vivo)* **"Qual o crescimento da receita líquida de janeiro a novembro de 2026 contra o mesmo período de 2025, por linha?"** Pode acertar ou errar: é a Q7. Se errar, mostrar o filtro de datas único e ligar com o slide 13. Se acertar, dizer que acerta às vezes e por isso o critério pede 3 execuções.
+4. *(Opcional, para contar a história do NO-GO ao vivo)* **"Qual o crescimento da receita líquida de janeiro a novembro de 2026 contra o mesmo período de 2025, por linha?"** É a Q7, que errou em F1 e F2 e acertou em G1 e G2. Abrir o SQL, mostrar a view `comparativo_ano_anterior` e ligar com o slide 13. Se errar, dizer que é por isso que o critério pede 3 execuções.
 
-As perguntas 1 a 3 acertaram nas 3 execuções finais (F1 a F3) e também na passada de captura de 11/12/2026. A Q7 acertou nessa passada, mas errou em 2 das 3 execuções finais.
+As perguntas 1 a 3 acertaram nas 3 execuções finais (F1 a F3) e também na passada de captura de 11/12/2026. A Q7 acertou em G1 e G2. A captura do plano B é anterior à view nova.
 
 ## Plano B
 

@@ -1,0 +1,9 @@
+{
+ "1": {
+  "run": "<id>",
+  "manual": {
+   "14": "Você quer saber qual canal foi o melhor, mas não especificou o critério (por exemplo, receita líquida, unidades vendidas ou ticket médio) nem o período. Qual métrica e período você gostaria de considerar para definir o \"melhor canal\"?",
+   "15": "Não consigo responder porque a base não tem dados de custo ou margem de lucro. Posso informar apenas a receita líquida, que não representa lucro."
+  }
+ }
+}

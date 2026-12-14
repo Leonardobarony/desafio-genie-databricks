@@ -56,7 +56,7 @@
     <text x="625" y="392">cópia fiel</text><text x="625" y="412">7 entidades</text>
     <text x="795" y="392">limpeza e dedup</text><text x="795" y="412">quarentena · SCD2</text>
     <text x="960" y="392">5 dimensões</text><text x="960" y="412">3 fatos · PK e FK</text>
-    <text x="1120" y="392">4 views e</text><text x="1120" y="412">2 metric views</text>
+    <text x="1120" y="392">5 views e</text><text x="1120" y="412">2 metric views</text>
   </g>
   <rect x="575" y="440" width="600" height="130" rx="12" class="dest"/>
   <text x="595" y="470" class="t h" font-size="19">Metric views sobre a gold</text>

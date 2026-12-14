@@ -15,4 +15,4 @@ where table_schema in ('silver', 'gold', 'gold_ai') and table_name not like '\\_
 group by table_schema
 having (table_schema = 'silver' and count(*) <> 16)
     or (table_schema = 'gold' and count(*) <> 8)
-    or (table_schema = 'gold_ai' and count(*) <> 6);
+    or (table_schema = 'gold_ai' and count(*) <> 7);

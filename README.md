@@ -41,7 +41,7 @@ O resultado honesto do benchmark está em [`benchmark/decisao_go_live.md`](bench
 | `bronze` | 7 entidades via Auto Loader, sem transformação |
 | `silver` | Dados válidos, **quarentena** com o motivo da rejeição, deduplicação, reconciliação e histórico de clientes (**SCD2**) |
 | `gold` | 5 dimensões e 3 fatos, com chaves primárias e estrangeiras |
-| `gold_ai` | 4 views e 2 metric views (`mv_comercial`, `mv_pos_venda`) com nome de exibição, formato e sinônimos |
+| `gold_ai` | 5 views e 2 metric views (`mv_comercial`, `mv_pos_venda`) com nome de exibição, formato e sinônimos |
 | `baseline` | Cópia da gold **sem** comentários, PK, FK nem tags, usada só na rodada R0 do benchmark |
 
 Todo o pipeline (bronze, silver e gold) roda em um único **Lakeflow Declarative Pipeline**, publicado por um **Declarative Automation Bundle**, porque a Free Edition permite um pipeline ativo por tipo.
@@ -63,14 +63,17 @@ São 15 perguntas: simples (Q1, Q2), agregação (Q3, Q5), ranking (Q4), tempora
 | R4 | Instruções e SQL de exemplo | 10 de 13 |
 | R5 | Regras de esclarecimento, recusa e períodos | 13 de 15 |
 | F1, F2, F3 | Três execuções seguidas da versão final | 13, 13 e 15 de 15 |
+| G1 | View de comparação com o ano anterior (correção da Q7) | 13 de 15 |
+| G2 | Mesma versão da G1; Q14 e Q15 não avaliadas | 10 de 13 |
 
 As rodadas R0 a R4 medem 13 perguntas, porque Q14 e Q15 não têm SQL de resposta e são avaliadas à mão (`benchmark/criterios_q14_q15.md`).
 
-**Critério de go-live:** no mínimo 14 de 15 e 100% das críticas, em 3 execuções seguidas. **Resultado:** não passou, porque a Q7 (comparação entre anos) errou em duas das três execuções. Achados que valem para qualquer projeto parecido:
+**Critério de go-live:** no mínimo 14 de 15 e 100% das críticas, em 3 execuções seguidas. **Resultado:** não passou em duas tentativas. Na primeira, a Q7 (comparação entre anos) errou em duas das três execuções. A segunda corrigiu a Q7, mas ficou em 13 de 15 e 10 de 13, e a Q6 falhou em uma delas. Achados que valem para qualquer projeto parecido:
 
 - Só metadados (comentários, chaves, tags) **não** melhoraram a nota, mas fizeram o Genie filtrar as vendas canceladas.
 - O ganho grande veio de **instruções e SQL de exemplo** (7 para 10), não de sinônimos.
 - Um exemplo adicional **piorou** o resultado (R5b), e a mesma configuração deu 13, 13 e 15: **uma execução só não basta** para medir um agente.
+- Uma correção pode quebrar o que funcionava: a view que consertou a Q7 foi usada na Q6 e a resposta saiu sem a variação.
 
 ## Estrutura do repositório
 
