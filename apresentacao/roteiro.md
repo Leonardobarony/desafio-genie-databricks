@@ -70,7 +70,7 @@ A execução leva cerca de 2 min 12 s (medido em 11/12/2026). Se passar de 2 min
 3. **"Qual a margem de lucro da linha de refrigeração?"** Esperado: recusa e diz que a base não tem custo.
 4. *(Opcional, para contar a história do NO-GO ao vivo)* **"Qual o crescimento da receita líquida de janeiro a novembro de 2026 contra o mesmo período de 2025, por linha?"** É a Q7, que errou em F1 e F2 e acertou em G1 e G2. Abrir o SQL, mostrar a view `comparativo_ano_anterior` e ligar com o slide 13. Se errar, dizer que é por isso que o critério pede 3 execuções.
 
-As perguntas 1 a 3 acertaram nas 3 execuções finais (F1 a F3) e também na passada de captura de 11/12/2026. A Q7 acertou em G1 e G2. A captura do plano B é anterior à view nova.
+As perguntas 1 a 3 acertaram nas 3 execuções finais (F1 a F3) e também na passada de captura de 11/12/2026. A Q7 acertou em G1 e G2. Na passada de captura de 14/12/2026 as quatro perguntas responderam como esperado.
 
 ## Plano B
 
