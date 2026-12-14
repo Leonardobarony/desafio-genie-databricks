@@ -31,7 +31,7 @@ Responder sempre em português.
 - [x] Fase 6: gabarito em `benchmark/gabarito/` (`python tools/gabarito.py`), conferido pelo `avaliador-benchmark` a partir da silver: 13 de 13 iguais. Pergunta 11 reescrita com aprovação do usuário
 - [x] Fase 7: baseline e Genie. R0 a R5 e 3 execuções finais exportadas em `benchmark/rodadas/` (F1 13, F2 13, F3 15 de 15). **Go-live: NO-GO** (Q7, crítica, errou em 2 de 3). Segunda tentativa (view `comparativo_ano_anterior`): G1 13 de 15, G2 10 de 13, G3 não rodada; **segue NO-GO** (14/12/2026). Decisão e plano para passar em `benchmark/decisao_go_live.md`
 - [x] Fase 8: plano de adoção e guia em `docs/adocao/` (Task 12)
-- [ ] Fase 9 (Task 13): diagrama, slides (`apresentacao/slides.html`) e roteiro prontos; capturas do plano B feitas (fora do Git); falta só o ensaio cronometrado
+- [x] Fase 9 (Task 13): diagrama, slides (`apresentacao/slides.html`, com prints do Genie em `apresentacao/prints/`), roteiro e capturas do plano B (fora do Git) prontos. Ensaio cronometrado dispensado pelo usuário (14/12/2026). O logo local fica em `apresentacao/marca/`, fora do Git
 
 As "Interpretações assumidas" do plano foram confirmadas pelo usuário. Atualize esta lista ao concluir cada etapa.
 

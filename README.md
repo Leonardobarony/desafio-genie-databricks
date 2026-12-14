@@ -21,7 +21,7 @@ Linguagem do projeto: português do Brasil.
 | 6 | Gabarito do benchmark, conferido por um segundo caminho | Pronta |
 | 7 | Baseline, Genie, rodadas R0 a R5 e execuções finais | Pronta. **Decisão de go-live: NO-GO** |
 | 8 | Plano de adoção e guia do usuário (`docs/adocao/`) | Pronta |
-| 9 | Apresentação (`apresentacao/`): diagrama, slides, roteiro e plano B da demo | Pronta, falta o ensaio cronometrado |
+| 9 | Apresentação (`apresentacao/`): diagrama, slides, roteiro e plano B da demo | Pronta |
 
 O resultado honesto do benchmark está em [`benchmark/decisao_go_live.md`](benchmark/decisao_go_live.md): o agente não atingiu o critério de go-live, e o documento traz o motivo e o plano para passar.
 

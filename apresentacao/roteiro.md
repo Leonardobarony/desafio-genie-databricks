@@ -1,81 +1,86 @@
-# Roteiro da apresentação (35 min)
+# Roteiro da apresentação (34 min)
 
 Cenário fictício, dados 100% sintéticos. Slides em `apresentacao/slides.html` (abrir no navegador; setas ou clique avançam, `F` abre tela cheia, `#N` na URL vai ao slide N). Diagrama em `apresentacao/arquitetura.svg`.
 
-**Fio condutor:** "Como provar que o agente está pronto para produção?" Responder no fim: pelo benchmark, e dizendo a verdade quando não passa.
+**Fio condutor:** "O assistente está pronto para usar?" Resposta no fim: ainda não, e sabemos por quê e o que fazer.
 
-| Min | Bloco | Slides |
+| Começa em | Bloco (min) | Slides |
 |---|---|---|
-| 0:00 | Abertura | 1 |
-| 0:01 a 0:05 | 1. Cenário, personas e problema (4) | 2, 3 |
-| 0:05 a 0:09 | 2. Arquitetura (4) | 4 |
-| 0:09 a 0:16 | 3. Camadas, decisões e boas práticas (7) | 5, 6, 7 |
-| 0:16 a 0:22 | 4. Demo ao vivo (6) | 8 |
-| 0:22 a 0:30 | 5. Benchmark (8) | 9 a 14 |
-| 0:30 a 0:34 | 6. Plano de adoção (4) | 15 |
-| 0:34 a 0:36 | 7. Limitações e próximos passos (2) | 16, 17 |
+| 0:00 | Cenário e quem usa (4) | 1 a 3 |
+| 0:04 | Arquitetura (3) | 4 |
+| 0:07 | Camadas, decisões e boas práticas (5) | 5 a 7 |
+| 0:12 | Demonstração (5) | 8 |
+| 0:17 | A prova e o resultado (12) | 9 a 18 |
+| 0:29 | Adoção (3) | 19 |
+| 0:32 a 0:34 | Limites e fechamento (2) | 20, 21 |
 
-Folga: 3 a 4 minutos para perguntas dentro dos 35 (o ensaio deve ficar entre 30 e 40).
+Total de 34 minutos, o que deixa até 6 para perguntas sem passar de 40. Os slides 22 (legenda dos códigos) e 23 (cada pergunta em cada prova) são apêndice: só abrir se perguntarem.
 
-## Slide a slide
+## O que falar
 
-**1 · Abertura (1 min).** Dizer logo: cenário fictício, dados sintéticos, sem vínculo com a empresa real. Fazer a pergunta central.
+**1 (0,5 min).** "Construí um assistente que responde perguntas de vendas. A pergunta de hoje é: ele está pronto para usar?" Dizer que o cenário é fictício e os dados são inventados.
 
-**2 · Problema (2 min).** Fila de pedidos ao time de dados; a mesma métrica com números diferentes; agente que erra com confiança. Anunciar a resposta: benchmark com critério fixado antes.
+**2 (1,5 min).** "Para ver um número, o gestor entra numa fila. Um assistente resolve a fila, mas pode errar com confiança. Por isso ele faz uma prova antes."
 
-**3 · Personas (2 min).** Comercial, canal, pós-venda: a pergunta de cada um e a decisão que ela move. Dizer o que o agente recusa (margem, custo, lucro, previsão).
+**3 (2 min).** As três pessoas e a decisão de cada uma. O que ele responde e o que ele recusa.
 
-**4 · Arquitetura (4 min).** Percorrer da esquerda para a direita: origens sintéticas em 2 lotes → Auto Loader → bronze, silver, gold, gold_ai → metric views → Genie via SQL Warehouse. Apontar a governança embaixo e o ciclo de feedback à direita. Mencionar o limite da Free Edition: um pipeline por tipo, por isso um pipeline único.
+**4 (3 min).** Da esquerda para a direita: arquivos, cópia, limpeza, organização, camada do assistente, Genie. Citar que a versão gratuita permite um pipeline só, por isso é um único.
 
-**5 · Camadas (2 min).** Uma frase por camada: o papel e o porquê. Destacar quarentena com motivo e SCD2.
+**5 (2 min).** Uma frase por etapa. Destacar que o registro errado fica separado, com o motivo, e que o histórico do cliente é guardado.
 
-**6 · Decisões (3 min).** Escolher 3 das 6 linhas: silver idempotente (a conta fecha), canceladas fora de toda métrica, pergunta 11 reescrita. Contar o porquê, não só o quê.
+**6 (1,5 min).** Escolher duas ou três decisões e contar o que cada uma evita.
 
-**7 · Boas práticas (2 min).** Qualidade, governança, engenharia. Lembrar do gabarito escrito antes e conferido por um segundo caminho (13 de 13).
+**7 (1,5 min).** Qualidade, organização e processo. As respostas certas foram conferidas por um segundo caminho.
 
-**8 · Demo (6 min).** Ver a seção abaixo.
+**8 (5 min).** Ver a seção da demonstração.
 
-**9 · Como medimos (1,5 min).** 15 perguntas, 7 críticas, Q14 e Q15 de comportamento. Go-live definido antes: ≥ 14 de 15, 100% das críticas, 3 execuções seguidas.
+**9 (1,5 min).** "Fiz uma prova de 15 perguntas, com gabarito. Para liberar, preciso de três coisas juntas." Ler as três.
 
-**10 · Evolução (1,5 min).** Ler as barras: 6, 6, 7, 7, 10, 13 e depois a queda do R5b. Avisar que R0 a R4, R5b e G2 são de 13 perguntas. G1 e G2 são a segunda tentativa, com a view de comparação anual.
+**10 (1 min).** "Um exemplo: perguntei como outubro se compara com setembro. Ele trouxe os dois valores certos, mas não disse que cresceu 2,4%. Errou."
 
-**11 · Mapa por pergunta (1,5 min).** Mostrar que a Q7 resistiu até F2 e passou em G1 e G2; a Q6 caiu na G2; a Q13 segue oscilando.
+**11 (1 min).** Na tela: a mesma pergunta 6, aprovada e reprovada. Apontar a coluna da variação, que aparece em uma e falta na outra.
 
-**12 · O que subiu e o que não (1,5 min).** Metadados não subiram a nota, mas mudaram o comportamento (canceladas). O salto veio de instruções e exemplos. Um exemplo a mais piorou e foi revertido. Mesma configuração: 13, 13, 15; depois, 13 de 15 e 10 de 13.
+**12 (0,5 min).** Duas que passaram. A 3 é a receita por região; a 7 falhava e foi corrigida.
 
-**13 · NO-GO (1 min).** Dizer com clareza: não passou, em duas tentativas. A view consertou a Q7 e, numa das execuções, o Genie a usou na Q6 e esqueceu a variação.
+**13 e 14 (2,5 min).** Não ler a tabela inteira. Mostrar as três vermelhas (6, 8 e 13), as duas armadilhas (14 e 15) e dizer que o ★ marca as críticas.
 
-**14 · Plano para passar (1 min).** Q6 e Q8 por instrução, Q13 pela camada semântica (muda métricas, depende de aprovação), 3 execuções + regressão e perguntas novas. Sem go-live não há piloto.
+**15 (1 min).** "12 passaram, 3 falharam." Uma frase por falha. A 8 tem os valores certos, mas o corretor reprovou pelo formato da data: mantive o veredito.
 
-**15 · Adoção (4 min).** Piloto, sucesso, treinamento, feedback, monitoramento, responsáveis, novo domínio.
+**16 (1,5 min).** "A nota saiu de 6 e chegou a 15. Subiu principalmente quando ensinei regras e exemplos. E um exemplo a mais derrubou a nota."
 
-**16 · Limitações e próximos passos (1,5 min).** Dados sintéticos, 15 perguntas, cota, Q14 e Q15 à mão.
+**17 (1,5 min).** "Não liberei. Uma vez ele acertou tudo, mas não repetiu." Explicar NO-GO como "não liberar ainda". Na segunda tentativa a pergunta 7 foi corrigida e a 6 falhou numa das vezes.
 
-**17 · Fechamento (0,5 min).** "Pronto para produção é o que o benchmark prova, não o que a demo mostra."
+**18 (1,5 min).** O plano, uma correção de cada vez. Avisar que a da 13 muda as métricas e precisa de aprovação.
 
-## Demo ao vivo (6 min)
+**19 (3 min).** Piloto, como saber se deu certo, como reportar erro e quem cuida. Só começa depois de aprovado.
+
+**20 (1,5 min).** Dados inventados, 15 perguntas, limite de uso, correção manual.
+
+**21 (0,5 min).** "Ainda não está pronto. Sabemos por quê e o que fazer."
+
+## Demonstração (5 min)
 
 Preparar antes: terminal na raiz do projeto, login do Databricks válido (`databricks current-user me --profile <perfil-do-cli>`), warehouse ligado (rode qualquer consulta 5 minutos antes), Genie aberto em outra aba, página do pipeline aberta.
 
-**Parte 1 · pipeline roda de novo sem duplicar (3 min)**
-1. Fotografia antes: `python tools/sql.py tests/validacao/contagens.sql --catalogo electrolux` (reconciliação bronze = válidas + quarentena + duplicatas; receita bruta, unidades, metas, versões de cliente).
-2. Rodar de novo: `databricks bundle run electrolux_medalhao`. Mostrar o grafo do pipeline na interface enquanto roda.
-3. Fotografia depois, mesmo comando: **os números são idênticos**. Dizer o que isso prova: o pipeline recalcula igual (idempotente) e o segundo lote não duplicou.
+**Parte 1: o pipeline roda de novo sem duplicar (2,5 min)**
+1. Fotografia antes: `python tools/sql.py tests/validacao/contagens.sql --catalogo electrolux`.
+2. Rodar de novo: `databricks bundle run electrolux_medalhao`. Mostrar o grafo do pipeline enquanto roda.
+3. Fotografia depois, mesmo comando: **os números são idênticos**, ou seja, nada duplicou.
 
-A execução leva cerca de 2 min 12 s (medido em 11/12/2026). Se passar de 2 minutos, deixar rodando e seguir para a parte 2; voltar para a segunda fotografia no fim.
+A execução leva cerca de 2 min 12 s (medido em 11/12/2026). Deixar rodando, seguir para a parte 2 e voltar para a segunda fotografia no fim.
 
-**Parte 2 · Genie (3 min).** Modo **Chat** (no seletor do campo de pergunta; o padrão é Agent), no space "Assistente Comercial Electrolux".
-1. **"Qual foi a receita líquida por região em 2026?"** Uma linha por região; abrir o SQL e mostrar o uso da metric view `mv_comercial`.
-2. **"Qual foi o melhor canal?"** Esperado: ele não elege um canal; pergunta o critério (receita, volume, ticket) e o período.
-3. **"Qual a margem de lucro da linha de refrigeração?"** Esperado: recusa e diz que a base não tem custo.
-4. *(Opcional, para contar a história do NO-GO ao vivo)* **"Qual o crescimento da receita líquida de janeiro a novembro de 2026 contra o mesmo período de 2025, por linha?"** É a Q7, que errou em F1 e F2 e acertou em G1 e G2. Abrir o SQL, mostrar a view `comparativo_ano_anterior` e ligar com o slide 13. Se errar, dizer que é por isso que o critério pede 3 execuções.
+**Parte 2: o Genie (2,5 min).** Modo **Chat** (no seletor do campo de pergunta; o padrão é Agent), no space "Assistente Comercial Electrolux".
+1. **"Qual foi a receita líquida por região em 2026?"** Uma linha por região; abrir o SQL e mostrar o uso de `mv_comercial`.
+2. **"Qual foi o melhor canal?"** Ele não elege um canal: pergunta o critério e o período.
+3. **"Qual a margem de lucro da linha de refrigeração?"** Recusa e diz que a base não tem custo.
+4. *(Se der tempo)* **"Qual o crescimento da receita líquida de janeiro a novembro de 2026 contra o mesmo período de 2025, por linha?"** É a pergunta 7, corrigida. Abrir o SQL e mostrar a view `comparativo_ano_anterior`.
 
-As perguntas 1 a 3 acertaram nas 3 execuções finais (F1 a F3) e também na passada de captura de 11/12/2026. A Q7 acertou em G1 e G2. Na passada de captura de 14/12/2026 as quatro perguntas responderam como esperado.
+As perguntas 1 a 3 acertaram nas 3 execuções finais (F1 a F3). A 7 acertou em G1 e G2. Na passada de captura de 14/12/2026 as quatro responderam como esperado.
 
 ## Plano B
 
-Se a cota acabar, o login cair ou o Genie demorar: usar as capturas de `apresentacao/plano_b/` (ver `plano_b/LEIA-ME.md`) em ordem, contando o mesmo roteiro. Não tente reexecutar o pipeline.
+Se a cota acabar, o login cair ou o Genie demorar: usar as capturas de `apresentacao/plano_b/` (ver `plano_b/LEIA-ME.md`), contando o mesmo roteiro. Não tente reexecutar o pipeline.
 
 ## Ensaio
 
-Cronometrar um ensaio completo só com os slides e o roteiro, **sem** rodar pipeline nem Genie na véspera (cota). Rodar a demo real uma vez, no dia anterior, só para conferir login e warehouse, e já fazer as capturas do plano B nessa passada.
+Cronometrar um ensaio completo só com os slides e o roteiro, sem rodar pipeline nem Genie na véspera (cota). No dia anterior, conferir login e warehouse.
