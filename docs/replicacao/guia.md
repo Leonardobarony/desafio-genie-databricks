@@ -4,6 +4,79 @@ Passo a passo do que foi feito no `desafio_genie` e funcionou, o que há em `.cl
 
 > Cenário fictício e dados 100% sintéticos. **Testado neste projeto** é o que está nas seções 1 a 4. A ingestão de data lake e on-premise (seção 5) vem da documentação do Databricks e **não foi testada aqui**. O mesmo vale para a seção 6, sobre produção.
 
+## Começando do zero em outra máquina
+
+Se você recebeu só este arquivo, comece aqui. O código, os comandos e os agentes estão no repositório público **https://github.com/Leonardobarony/desafio-genie-databricks**.
+
+> Os comandos de fase e as partes de dados reais (seção 5) e de produção (seção 6) **ainda não foram executados** em um projeto novo. Quem usar primeiro está testando: confira cada plano antes de dar o "ok".
+
+### 1. Instalar
+
+| Ferramenta | Windows (PowerShell) | macOS ou Linux |
+|---|---|---|
+| Git | [git-scm.com](https://git-scm.com/downloads) | [git-scm.com](https://git-scm.com/downloads) |
+| Python 3.10 ou mais novo | [python.org](https://www.python.org/downloads/) | [python.org](https://www.python.org/downloads/) |
+| Node.js (para o Context7) | [nodejs.org](https://nodejs.org) | [nodejs.org](https://nodejs.org) |
+| Claude Code | `irm https://claude.ai/install.ps1 \| iex` | `curl -fsSL https://claude.ai/install.sh \| bash` |
+| Databricks CLI | `winget install Databricks.DatabricksCLI` | `brew tap databricks/tap`, `brew trust databricks/tap`, `brew install databricks` |
+| pytest | `pip install pytest` | `pip install pytest` |
+
+Depois, no terminal, os dois complementos do Claude Code:
+
+```bash
+claude plugin install superpowers@claude-plugins-official
+npx ctx7 setup --claude
+```
+
+Referências: [Claude Code](https://code.claude.com/docs/en/overview), [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/tutorial), [Context7](https://github.com/upstash/context7).
+
+### 2. Ligar ao seu Databricks
+
+1. Você precisa de um workspace com Unity Catalog e um SQL Warehouse. Para estudar, a Free Edition serve.
+2. Faça o login e dê um nome ao perfil:
+
+```bash
+databricks auth login --host https://<seu-workspace>.cloud.databricks.com --profile <perfil>
+databricks warehouses list --profile <perfil>
+```
+
+3. Guarde o id do warehouse e informe os dois ao código. No PowerShell:
+
+```powershell
+$env:DATABRICKS_PROFILE = "<perfil>"
+$env:DATABRICKS_WAREHOUSE_ID = "<id-do-warehouse>"
+```
+
+No macOS ou Linux, use `export DATABRICKS_PROFILE=<perfil>` e `export DATABRICKS_WAREHOUSE_ID=<id-do-warehouse>`. Essas variáveis valem só no terminal aberto: abra o Claude Code a partir dele. No `databricks.yml`, troque `profile: DEFAULT` pelo seu perfil.
+
+### 3. Baixar a referência e criar o seu projeto
+
+Na pasta onde você guarda projetos, no PowerShell:
+
+```powershell
+git clone https://github.com/Leonardobarony/desafio-genie-databricks.git referencia
+New-Item -ItemType Directory meu_projeto/docs
+Copy-Item -Recurse referencia/.claude meu_projeto/
+Copy-Item -Recurse referencia/docs/replicacao meu_projeto/docs/
+cd meu_projeto
+git init
+claude
+```
+
+No macOS ou Linux, troque as três linhas do meio por:
+
+```bash
+mkdir -p meu_projeto/docs
+cp -r referencia/.claude meu_projeto/
+cp -r referencia/docs/replicacao meu_projeto/docs/
+```
+
+### 4. Iniciar
+
+Dentro do Claude Code, digite `/fase0-iniciar` e, quando ele pedir o repositório de referência, informe o caminho da pasta `referencia`. Daí em diante, um comando por fase (seção 7).
+
+Na cópia pública, o perfil e o warehouse vêm das variáveis acima (não estão fixos no código) e o `tools/publicar.py` não existe.
+
 ## 1. Visão geral
 
 ```
@@ -342,6 +415,8 @@ A fase 10 vale para projeto real: exige a fase 8 aprovada e um GO, e não depend
 Voltas permitidas na fase 7: erro por falta de comentário ou medida volta à fase 5; dado errado volta à 4; pergunta ambígua volta à 6, com sua aprovação.
 
 ## 8. Começar um projeto novo
+
+Em uma máquina que ainda não tem nada instalado, siga antes "Começando do zero em outra máquina", no topo deste guia.
 
 1. Crie a pasta e copie `.claude/` e `docs/replicacao/`. O código (`tools/`, `src/`, `tests/`, `resources/`) fica neste repositório, que serve de referência: cada fase copia o que precisa.
 2. Abra o Claude Code nela, digite `/fase0-iniciar` e informe o caminho deste repositório quando ele perguntar.

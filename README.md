@@ -116,6 +116,43 @@ export DATABRICKS_WAREHOUSE_ID=<id-do-seu-warehouse>
 
 O perfil também aparece em `databricks.yml` (campo `profile`; o valor padrão é `DEFAULT`). O catálogo é `electrolux` (variável `catalogo` do bundle). Os arquivos de `benchmark/rodadas/` são o export real das rodadas, com os identificadores do workspace trocados por `<id>`. Os testes que consultam o workspace precisam do perfil e do warehouse configurados.
 
+## Como replicar em um novo projeto
+
+Este repositório serve de **modelo** para montar o mesmo processo com outros dados: sintéticos, de um data lake ou de um ambiente on-premise. O passo a passo completo está em **[`docs/replicacao/guia.md`](docs/replicacao/guia.md)**, que começa pela instalação em uma máquina sem nada.
+
+**O que você leva e o que fica aqui**
+
+| | O quê |
+|---|---|
+| Copia para o projeto novo | `.claude/` (agentes, skills, comandos) e `docs/replicacao/` |
+| Fica aqui como referência | `tools/`, `src/`, `tests/`, `resources/`, `databricks.yml` |
+| Escreve do zero | PRD, perguntas, gabarito e configuração do Genie |
+
+**Como funciona.** Cada fase tem um comando no Claude Code. Ele confere se a anterior foi aprovada, mostra o plano, **espera o seu "ok"**, executa, prova com os testes e para.
+
+| Comando | Fase |
+|---|---|
+| `/fases` | mostra onde o projeto está |
+| `/fase0-iniciar` | descoberta, PRD e plano |
+| `/fase1-time` | adapta agentes e skills |
+| `/fase2-ambiente` | workspace, catálogo e bundle |
+| `/fase3-ingestao` | origem dos dados |
+| `/fase4-bronze-silver` | limpeza, quarentena e histórico |
+| `/fase5-gold` | modelo, métricas e metadados |
+| `/fase6-gabarito` | respostas certas, antes do Genie |
+| `/fase7-genie` | rodadas e go-live |
+| `/fase8-adocao` | piloto e operação |
+| `/fase9-apresentacao` | slides, roteiro e plano B |
+| `/fase10-producao` | entrada em produção (projeto real) |
+
+**Começo rápido**, com as ferramentas já instaladas:
+
+1. `git clone https://github.com/Leonardobarony/desafio-genie-databricks.git referencia`
+2. Crie a pasta do projeto e copie `referencia/.claude` e `referencia/docs/replicacao`.
+3. Abra o Claude Code na pasta nova, digite `/fase0-iniciar` e informe o caminho de `referencia`.
+
+> Os comandos de fase e as orientações para dados reais e produção ainda não foram executados em um projeto novo.
+
 ## Limites
 
 - Dados sintéticos: as métricas e os resultados do benchmark não dizem nada sobre uma empresa real.
